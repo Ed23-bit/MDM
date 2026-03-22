@@ -1,11 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>klk</title>
+  <meta charset="UTF-8">
+  <title>Secure Health UEM</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-    <h1>klk</h1>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="logo.png" />
+      <h2>Secure Health</h2>
+    </div>
+
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="devices.html">Devices</a>
+      <a href="#">Policies</a>
+      <a href="#">Logs</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <h1>UEM Dashboard</h1>
+      <div class="user">Admin</div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <h2>Dashboard</h2>
+
+      <div class="total">
+        TOTAL DEVICES: 12
+      </div>
+
+      <!-- SECURITY -->
+      <div class="grid">
+
+        <div class="card">
+          <h3>Compromised</h3>
+          <div class="circle green">0%</div>
+        </div>
+
+        <div class="card">
+          <h3>No Passcode</h3>
+          <div class="circle orange">8%</div>
+        </div>
+
+        <div class="card">
+          <h3>Not Encrypted</h3>
+          <div class="circle orange">8%</div>
+        </div>
+
+      </div>
+
+      <!-- STATS -->
+      <div class="grid">
+
+        <div class="card green-bg">
+          <h2>6</h2>
+          <p>Devices active recently</p>
+        </div>
+
+        <div class="card">
+          <h2>50%</h2>
+          <p>Active ratio</p>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
