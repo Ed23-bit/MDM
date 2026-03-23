@@ -2,86 +2,342 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Secure Health UEM</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
 </head>
-
-
 <body>
 
-<div class="container">
+  <!-- Sidebar is injected by shared.js -->
+  <div id="sidebar-mount"></div>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="logo">
-      <img src="logo.png" />
-      <h2>Secure Health</h2>
-    </div>
-
-    <nav>
-      <a href="index.html">Dashboard</a>
-      <a href="devices.html">Devices</a>
-      <a href="#">Policies</a>
-      <a href="#">Logs</a>
-    </nav>
-  </aside>
-
-  <!-- MAIN -->
   <div class="main">
+    <!-- Topbar is injected by shared.js -->
 
-    <!-- TOPBAR -->
-    <header class="topbar">
-      <h1>UEM Dashboard</h1>
-      <div class="user">Admin</div>
-    </header>
-
-    <!-- CONTENT -->
     <div class="content">
 
-      <h2>Dashboard</h2>
+      <!-- ── Page Header ─────────────────────────────── -->
+      <div class="page-header">
+        <div>
+          <h2>Dashboard General</h2>
+          <p>Visión global del ecosistema de dispositivos clínicos · Actualizado hace 2 min</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <!--
+            BACKEND: Exportar reporte
+            Llama a API_STUBS.onExportReport('pdf')
+            Endpoint: POST /api/v1/reports/export  { format: 'pdf' }
+          -->
+          <button class="btn btn-secondary" id="btn-export-dashboard"
+                  onclick="API_STUBS.onExportReport('pdf')">
+            ⬇ Exportar
+          </button>
 
-      <div class="total">
-        TOTAL DEVICES: 12
+          <!--
+            BACKEND: Inscribir nuevo dispositivo
+            Navega a devices.html y abre el modal de inscripción
+          -->
+          <button class="btn btn-primary" id="btn-enroll-from-dashboard"
+                  onclick="location.href='devices.html#enroll'">
+            + Inscribir dispositivo
+          </button>
+        </div>
       </div>
 
-      <!-- SECURITY -->
-      <div class="grid">
-
-        <div class="card">
-          <h3>Compromised</h3>
-          <div class="circle green">0%</div>
+      <!-- ── KPI Cards ────────────────────────────────── -->
+      <!--
+        BACKEND: Estos valores se deben poblar dinámicamente
+        desde API_STUBS.getDashboardStats()
+        Endpoint: GET /api/v1/dashboard/stats
+      -->
+      <div class="cards-row cols-4">
+        <div class="stat-card blue">
+          <div class="stat-label">Total dispositivos</div>
+          <div class="stat-value blue" id="kpi-total-devices">12</div>
+          <div class="stat-sub">iOS · Android · Windows</div>
+          <div class="stat-icon">📱</div>
         </div>
-
-        <div class="card">
-          <h3>No Passcode</h3>
-          <div class="circle orange">8%</div>
+        <div class="stat-card green">
+          <div class="stat-label">Conformes</div>
+          <div class="stat-value green" id="kpi-compliant">10</div>
+          <div class="stat-sub" id="kpi-compliant-pct">83% cumplimiento</div>
+          <div class="prog-bar"><div class="prog-fill green" id="kpi-compliant-bar" style="width:83%"></div></div>
+          <div class="stat-icon">✅</div>
         </div>
-
-        <div class="card">
-          <h3>Not Encrypted</h3>
-          <div class="circle orange">8%</div>
+        <div class="stat-card red">
+          <div class="stat-label">Incidentes activos</div>
+          <div class="stat-value red" id="kpi-incidents">2</div>
+          <div class="stat-sub">Requieren atención inmediata</div>
+          <div class="stat-icon">🚨</div>
         </div>
-
+        <div class="stat-card orange">
+          <div class="stat-label">Activos (7 días)</div>
+          <div class="stat-value orange" id="kpi-active7">6</div>
+          <div class="stat-sub">50% del total inscrito</div>
+          <div class="stat-icon">⚡</div>
+        </div>
       </div>
 
-      <!-- STATS -->
-      <div class="grid">
+      <!-- ── Alertas + Postura de Seguridad ───────────── -->
+      <div class="cards-row cols-2">
 
-        <div class="card green-bg">
-          <h2>6</h2>
-          <p>Devices active recently</p>
-        </div>
-
+        <!-- Alertas activas -->
         <div class="card">
-          <h2>50%</h2>
-          <p>Active ratio</p>
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🚨</span> Alertas activas</div>
+            <!--
+              BACKEND: Navega a alerts.html con todos los detalles
+            -->
+            <a class="card-action" href="alerts.html">Ver todas →</a>
+          </div>
+
+          <!--
+            BACKEND: Estos alertas se deben generar dinámicamente
+            desde API_STUBS.getAlerts('active')
+            Endpoint: GET /api/v1/alerts?status=active
+          -->
+          <div class="alert red">
+            <span class="alert-icon">🔴</span>
+            <div>
+              <strong>Dispositivo sin cifrado detectado</strong>
+              Samsung Galaxy A54 — Dr. Pérez · Hace 12 min
+            </div>
+          </div>
+          <div class="alert orange">
+            <span class="alert-icon">🟠</span>
+            <div>
+              <strong>Sin código de acceso configurado</strong>
+              iPhone 13 — Enf. García · Hace 47 min
+            </div>
+          </div>
+          <div class="alert blue">
+            <span class="alert-icon">🔵</span>
+            <div>
+              <strong>Actualización de SO pendiente</strong>
+              3 dispositivos con iOS 16 · Hace 2 horas
+            </div>
+          </div>
         </div>
 
+        <!-- Postura de seguridad -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🛡️</span> Postura de seguridad</div>
+            <span class="badge green" id="security-posture-badge">Alto</span>
+          </div>
+          <!--
+            BACKEND: Valores desde GET /api/v1/dashboard/stats o /api/v1/compliance/summary
+          -->
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Dispositivos comprometidos</span>
+              <strong style="color:var(--green)" id="stat-compromised">0 / 12</strong>
+            </div>
+            <div class="prog-bar"><div class="prog-fill green" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Sin código de acceso</span>
+              <strong style="color:var(--orange)" id="stat-no-passcode">1 / 12</strong>
+            </div>
+            <div class="prog-bar"><div class="prog-fill orange" style="width:8%"></div></div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Sin cifrado</span>
+              <strong style="color:var(--red)" id="stat-no-encryption">1 / 12</strong>
+            </div>
+            <div class="prog-bar"><div class="prog-fill red" style="width:8%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>SO desactualizado</span>
+              <strong style="color:var(--yellow)" id="stat-outdated-os">3 / 12</strong>
+            </div>
+            <div class="prog-bar"><div class="prog-fill yellow" style="width:25%"></div></div>
+          </div>
+        </div>
       </div>
 
-    </div>
-  </div>
-</div>
+      <!-- ── Dispositivos recientes + Distribución OS ──── -->
+      <div class="cards-row cols-2-1">
 
+        <!-- Dispositivos recientes -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📱</span> Dispositivos recientes</div>
+            <a class="card-action" href="devices.html">Ver todos →</a>
+          </div>
+          <!--
+            BACKEND: Tabla poblada desde API_STUBS.getDevices({ limit: 5, sort: 'recent' })
+            Endpoint: GET /api/v1/devices?limit=5&sort=recent
+          -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dispositivo</th>
+                  <th>Estado</th>
+                  <th>Última actividad</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="recent-devices-tbody">
+                <tr>
+                  <td>
+                    <div class="dev-cell">
+                      <div class="dev-icon ios">🍎</div>
+                      <div>
+                        <div class="dev-name">iPhone 15 Pro</div>
+                        <div class="dev-user">Dr. Martínez</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge green">Conforme</span></td>
+                  <td class="td-mono">Hace 5 min</td>
+                  <td>
+                    <!--
+                      BACKEND: Ver detalle del dispositivo
+                      Llama a API_STUBS.getDeviceDetail('dev-001')
+                    -->
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-001')">
+                      Ver
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dev-cell">
+                      <div class="dev-icon android">🤖</div>
+                      <div>
+                        <div class="dev-name">Samsung Galaxy A54</div>
+                        <div class="dev-user">Dr. Pérez</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge red">No conforme</span></td>
+                  <td class="td-mono">Hace 12 min</td>
+                  <td>
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-002')">
+                      Ver
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dev-cell">
+                      <div class="dev-icon ios">🍎</div>
+                      <div>
+                        <div class="dev-name">iPhone 13</div>
+                        <div class="dev-user">Enf. García</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge orange">Advertencia</span></td>
+                  <td class="td-mono">Hace 47 min</td>
+                  <td>
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-003')">
+                      Ver
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Distribución por OS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📊</span> Distribución OS</div>
+          </div>
+          <!--
+            BACKEND: Datos desde GET /api/v1/dashboard/stats
+            Actualizar los id="os-*" con valores reales
+          -->
+          <div class="os-bar-row">
+            <div class="os-label">iOS</div>
+            <div class="os-bar-bg"><div class="os-bar-fill" id="os-bar-ios" style="width:58%;background:var(--blue)"></div></div>
+            <div class="os-count" id="os-count-ios">7</div>
+          </div>
+          <div class="os-bar-row">
+            <div class="os-label">Android</div>
+            <div class="os-bar-bg"><div class="os-bar-fill" id="os-bar-android" style="width:33%;background:var(--green)"></div></div>
+            <div class="os-count" id="os-count-android">4</div>
+          </div>
+          <div class="os-bar-row">
+            <div class="os-label">Windows</div>
+            <div class="os-bar-bg"><div class="os-bar-fill" id="os-bar-windows" style="width:8%;background:var(--teal)"></div></div>
+            <div class="os-count" id="os-count-windows">1</div>
+          </div>
+
+          <div class="section-title" style="margin-top:20px;">Actividad reciente</div>
+          <!--
+            BACKEND: Timeline desde GET /api/v1/audit?limit=4
+          -->
+          <div class="timeline" id="activity-timeline">
+            <div class="tl-item">
+              <div class="tl-dot green"></div>
+              <div class="tl-content">
+                <div class="tl-event">Dispositivo inscrito</div>
+                <div class="tl-detail">iPad Pro — Sala Urgencias</div>
+              </div>
+              <div class="tl-time">09:14</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot red"></div>
+              <div class="tl-content">
+                <div class="tl-event">Alerta de cifrado</div>
+                <div class="tl-detail">Samsung Galaxy A54</div>
+              </div>
+              <div class="tl-time">08:58</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot blue"></div>
+              <div class="tl-content">
+                <div class="tl-event">Política actualizada</div>
+                <div class="tl-detail">MDM PIN — iOS</div>
+              </div>
+              <div class="tl-time">08:30</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot gray"></div>
+              <div class="tl-content">
+                <div class="tl-event">Reporte exportado</div>
+                <div class="tl-detail">Cumplimiento mensual</div>
+              </div>
+              <div class="tl-time">Ayer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /**
+     * DASHBOARD PAGE — page-specific logic
+     * ─────────────────────────────────────
+     * BACKEND: Descomentar y completar el bloque siguiente
+     * para poblar los KPIs desde la API real.
+     */
+    // document.addEventListener('DOMContentLoaded', async () => {
+    //   const stats = await API_STUBS.getDashboardStats();
+    //   document.getElementById('kpi-total-devices').textContent = stats.totalDevices;
+    //   document.getElementById('kpi-compliant').textContent     = stats.compliant;
+    //   document.getElementById('kpi-incidents').textContent     = stats.incidents;
+    //   document.getElementById('kpi-active7').textContent       = stats.activeLast7;
+    //
+    //   const pct = Math.round((stats.compliant / stats.totalDevices) * 100);
+    //   document.getElementById('kpi-compliant-pct').textContent = `${pct}% cumplimiento`;
+    //   document.getElementById('kpi-compliant-bar').style.width = `${pct}%`;
+    // });
+  </script>
 </body>
 </html>
