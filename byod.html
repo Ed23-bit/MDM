@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BYOD Médico — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>🏥 BYOD Médico</h2>
+          <p>Gestión de dispositivos personales de uso médico (Bring Your Own Device)</p>
+        </div>
+      </div>
+
+
+      <!--
+        BACKEND: Datos desde API_STUBS.getByodDevices()
+        Endpoint: GET /api/v1/devices?type=byod
+      -->
+      <div class="cards-row cols-3">
+        <div class="stat-card blue"><div class="stat-label">BYOD registrados</div><div class="stat-value blue" id="kpi-byod-total">5</div><div class="stat-sub">Dispositivos personales</div><div class="stat-icon">🏥</div></div>
+        <div class="stat-card orange"><div class="stat-label">Pendientes aprobación</div><div class="stat-value orange" id="kpi-byod-pending">2</div><div class="stat-sub">Solicitudes nuevas</div><div class="stat-icon">⏳</div></div>
+        <div class="stat-card green"><div class="stat-label">Aprobados</div><div class="stat-value green" id="kpi-byod-approved">3</div><div class="stat-sub">En uso activo</div><div class="stat-icon">✅</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🏥</span> Solicitudes BYOD</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dispositivo</th><th>Propietario</th><th>Departamento</th><th>Fecha solicitud</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="byod-tbody">
+              <tr data-byod-id="byod-001">
+                <td><div class="dev-cell"><div class="dev-icon ios">🍎</div><div><div class="dev-name">iPhone 14</div><div class="dev-user">iOS 17.2</div></div></div></td>
+                <td>Dra. Rodríguez</td><td>Pediatría</td><td class="td-mono">2024-03-20</td>
+                <td><span class="badge orange">Pendiente</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <!--
+                      BACKEND: POST /api/v1/byod/byod-001/approve
+                    -->
+                    <button class="btn btn-green" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.approveByod('byod-001').then(() => showToast('BYOD aprobado', 'success'))">
+                      ✓ Aprobar
+                    </button>
+                    <!--
+                      BACKEND: POST /api/v1/byod/byod-001/reject
+                    -->
+                    <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;"
+                            onclick="confirmAction('¿Rechazar solicitud BYOD?', () => showToast('BYOD rechazado', 'info'))">
+                      ✗ Rechazar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-byod-id="byod-002">
+                <td><div class="dev-cell"><div class="dev-icon android">🤖</div><div><div class="dev-name">Pixel 7</div><div class="dev-user">Android 14</div></div></div></td>
+                <td>Dr. Sánchez</td><td>Neurología</td><td class="td-mono">2024-03-19</td>
+                <td><span class="badge green">Aprobado</span></td>
+                <td>
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                          onclick="API_STUBS.getDeviceDetail('byod-002')">
+                    👁 Ver
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: BYOD Médico
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+    // No extra logic for this page
+
+  </script>
+</body>
+</html>

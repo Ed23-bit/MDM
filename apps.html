@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apps Clínicas — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>Apps Clínicas</h2>
+          <p>Catálogo y distribución de aplicaciones aprobadas para uso clínico</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <!--
+            BACKEND: Abrir modal para agregar nueva app al catálogo
+            Endpoint: POST /api/v1/apps
+          -->
+          <button class="btn btn-primary" id="btn-add-app"
+                  onclick="openModal('modal-add-app')">
+            + Agregar app
+          </button>
+        </div>
+      </div>
+
+      <!-- ── KPIs ───────────────────────────────────────── -->
+      <!--
+        BACKEND: GET /api/v1/apps/summary
+      -->
+      <div class="cards-row cols-3">
+        <div class="stat-card blue">
+          <div class="stat-label">Apps en catálogo</div>
+          <div class="stat-value blue" id="kpi-apps-total">8</div>
+          <div class="stat-sub">Apps aprobadas</div>
+          <div class="stat-icon">⚕️</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Instalaciones activas</div>
+          <div class="stat-value green" id="kpi-apps-installed">34</div>
+          <div class="stat-sub">En 12 dispositivos</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Actualizaciones pendientes</div>
+          <div class="stat-value orange" id="kpi-apps-updates">3</div>
+          <div class="stat-sub">Requieren push</div>
+          <div class="stat-icon">🔄</div>
+        </div>
+      </div>
+
+      <!-- ── Catálogo de apps ──────────────────────────── -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">⚕️</span> Catálogo de apps aprobadas</div>
+          <!--
+            BACKEND: Filtro de búsqueda → GET /api/v1/apps?search=<q>
+          -->
+          <input class="form-input" type="text" id="filter-apps"
+                 placeholder="🔍 Buscar app…"
+                 style="width:200px;padding:5px 10px;font-size:12px;"
+                 oninput="API_STUBS.getClinicalApps()">
+        </div>
+
+        <!--
+          BACKEND: Tabla poblada desde API_STUBS.getClinicalApps()
+          Endpoint: GET /api/v1/apps
+          Cada fila: data-app-id="<id>"
+        -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aplicación</th>
+                <th>Categoría</th>
+                <th>Versión</th>
+                <th>Plataformas</th>
+                <th>Instalaciones</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="apps-tbody">
+              <tr data-app-id="app-001">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon ios" style="font-size:20px;">📋</div>
+                    <div>
+                      <div class="dev-name">Epic Haiku</div>
+                      <div class="dev-user">Epic Systems</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge blue">HIS / EHR</span></td>
+                <td class="td-mono">10.3.1</td>
+                <td>🍎 Android</td>
+                <td class="td-mono">12 / 12</td>
+                <td><span class="badge green">Actualizado</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <!--
+                      BACKEND: Distribuir app a todos los dispositivos elegibles
+                      POST /api/v1/apps/app-001/push  { deviceIds: ['all'] }
+                    -->
+                    <button class="btn btn-primary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.pushApp('app-001', ['all']).then(() => showToast('Push enviado', 'success'))">
+                      📤 Distribuir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-app-id="app-002">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon android" style="font-size:20px;">💊</div>
+                    <div>
+                      <div class="dev-name">Epocrates</div>
+                      <div class="dev-user">Epocrates Inc.</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge teal">Farmacología</span></td>
+                <td class="td-mono">23.9.0</td>
+                <td>🍎 🤖</td>
+                <td class="td-mono">9 / 12</td>
+                <td><span class="badge orange">Actualización disponible</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <!--
+                      BACKEND: Forzar actualización de la app
+                      POST /api/v1/apps/app-002/push  { action: 'update' }
+                    -->
+                    <button class="btn btn-orange" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.pushApp('app-002', ['all']).then(() => showToast('Actualización enviada', 'success'))">
+                      🔄 Actualizar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-app-id="app-003">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon windows" style="font-size:20px;">🫀</div>
+                    <div>
+                      <div class="dev-name">iCare Viewer</div>
+                      <div class="dev-user">iCare Medical</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge red">Diagnóstico</span></td>
+                <td class="td-mono">5.1.2</td>
+                <td>🪟</td>
+                <td class="td-mono">1 / 1</td>
+                <td><span class="badge green">Actualizado</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-primary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.pushApp('app-003', ['all']).then(() => showToast('Push enviado', 'success'))">
+                      📤 Distribuir
+                    </button>
+                    <!--
+                      BACKEND: Eliminar app del catálogo
+                      DELETE /api/v1/apps/app-003
+                    -->
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;color:var(--red);"
+                            onclick="confirmAction('¿Eliminar iCare Viewer del catálogo?', () => removeAppFromCatalog('app-003'))">
+                      🗑
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-app-id="app-004">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon ios" style="font-size:20px;">📡</div>
+                    <div>
+                      <div class="dev-name">Doxy.me</div>
+                      <div class="dev-user">Doxy.me LLC</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge blue">Telemedicina</span></td>
+                <td class="td-mono">4.7.1</td>
+                <td>🍎 🤖 🪟</td>
+                <td class="td-mono">7 / 12</td>
+                <td><span class="badge green">Actualizado</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-primary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.pushApp('app-004', ['all']).then(() => showToast('Push enviado', 'success'))">
+                      📤 Distribuir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Modal: Agregar app ────────────────────────── -->
+  <!--
+    BACKEND: Al hacer submit → POST /api/v1/apps
+    Body: { name, developer, category, platforms[], bundleId, version }
+  -->
+  <div class="modal-overlay" id="modal-add-app">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">⚕️ Agregar nueva app al catálogo</div>
+        <button class="modal-close" onclick="closeModal('modal-add-app')">×</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre de la app *</label>
+          <input class="form-input" type="text" id="app-name" placeholder="ej. Epic Haiku">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Desarrollador</label>
+          <input class="form-input" type="text" id="app-developer" placeholder="ej. Epic Systems">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoría *</label>
+          <select class="form-select" id="app-category">
+            <option value="">Seleccionar…</option>
+            <option value="ehr">HIS / EHR</option>
+            <option value="pharma">Farmacología</option>
+            <option value="diagnostic">Diagnóstico</option>
+            <option value="telemedicine">Telemedicina</option>
+            <option value="imaging">Imagen médica</option>
+            <option value="other">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Versión inicial</label>
+          <input class="form-input" type="text" id="app-version" placeholder="ej. 1.0.0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bundle ID / Package name *</label>
+        <input class="form-input" type="text" id="app-bundle" placeholder="ej. com.epic.haiku">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plataformas</label>
+        <div style="display:flex;gap:16px;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="app-ios" value="ios"> 🍎 iOS / iPadOS
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="app-android" value="android"> 🤖 Android
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="app-windows" value="windows"> 🪟 Windows
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-add-app')">Cancelar</button>
+        <button class="btn btn-primary" id="btn-submit-app"
+                onclick="submitNewApp()">
+          Agregar al catálogo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    function submitNewApp() {
+      const platforms = ['ios', 'android', 'windows']
+        .filter(p => document.getElementById(`app-${p}`).checked);
+
+      const payload = {
+        name:       document.getElementById('app-name').value,
+        developer:  document.getElementById('app-developer').value,
+        category:   document.getElementById('app-category').value,
+        version:    document.getElementById('app-version').value,
+        bundleId:   document.getElementById('app-bundle').value,
+        platforms,
+      };
+
+      if (!payload.name || !payload.category || !payload.bundleId) {
+        showToast('Por favor completa los campos requeridos.', 'warning');
+        return;
+      }
+
+      // BACKEND: Reemplazar con llamada real
+      API_STUBS.getClinicalApps().then(() => {
+        closeModal('modal-add-app');
+        showToast('App agregada al catálogo.', 'success');
+      });
+    }
+
+    function removeAppFromCatalog(appId) {
+      // BACKEND: DELETE /api/v1/apps/:appId
+      const row = document.querySelector(`[data-app-id="${appId}"]`);
+      if (row) row.remove();
+      showToast('App eliminada del catálogo.', 'success');
+    }
+  </script>
+</body>
+</html>

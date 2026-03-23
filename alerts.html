@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertas — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>Alertas</h2>
+          <p>Centro de alertas y notificaciones de seguridad</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <!--
+            BACKEND: Marcar todas las alertas como resueltas
+            Endpoint: PATCH /api/v1/alerts/resolve-all
+          -->
+          <button class="btn btn-secondary" id="btn-resolve-all"
+                  onclick="confirmAction('¿Marcar TODAS las alertas como resueltas?', resolveAllAlerts)">
+            ✓ Resolver todas
+          </button>
+          <!--
+            BACKEND: Exportar log de alertas
+            Endpoint: POST /api/v1/alerts/export
+          -->
+          <button class="btn btn-secondary" id="btn-export-alerts"
+                  onclick="API_STUBS.onExportReport('csv')">
+            ⬇ Exportar
+          </button>
+        </div>
+      </div>
+
+      <!-- ── KPIs ───────────────────────────────────────── -->
+      <!--
+        BACKEND: Valores desde GET /api/v1/alerts/summary
+      -->
+      <div class="cards-row cols-4">
+        <div class="stat-card red">
+          <div class="stat-label">Críticas</div>
+          <div class="stat-value red" id="alert-count-critical">1</div>
+          <div class="stat-sub">Atención inmediata</div>
+          <div class="stat-icon">🔴</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Advertencias</div>
+          <div class="stat-value orange" id="alert-count-warning">2</div>
+          <div class="stat-sub">Revisar pronto</div>
+          <div class="stat-icon">🟠</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Informativas</div>
+          <div class="stat-value blue" id="alert-count-info">5</div>
+          <div class="stat-sub">Sin acción urgente</div>
+          <div class="stat-icon">🔵</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Resueltas hoy</div>
+          <div class="stat-value green" id="alert-count-resolved">8</div>
+          <div class="stat-sub">Últimas 24 horas</div>
+          <div class="stat-icon">✅</div>
+        </div>
+      </div>
+
+      <!-- ── Filtros de alertas ──────────────────────────── -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Severidad</label>
+            <!--
+              BACKEND: GET /api/v1/alerts?severity=<value>
+            -->
+            <select class="form-select" id="filter-severity"
+                    onchange="API_STUBS.getAlerts(this.value)">
+              <option value="active">Todas activas</option>
+              <option value="critical">Críticas</option>
+              <option value="warning">Advertencias</option>
+              <option value="info">Informativas</option>
+              <option value="resolved">Resueltas</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Tipo</label>
+            <!--
+              BACKEND: GET /api/v1/alerts?type=<value>
+            -->
+            <select class="form-select" id="filter-type"
+                    onchange="API_STUBS.getAlerts(this.value)">
+              <option value="">Todos</option>
+              <option value="encryption">Cifrado</option>
+              <option value="passcode">Código de acceso</option>
+              <option value="os_update">Actualización OS</option>
+              <option value="compliance">Cumplimiento</option>
+              <option value="jailbreak">Jailbreak/Root</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Lista de alertas ───────────────────────────── -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🚨</span> Alertas activas</div>
+          <span class="badge red" id="active-alert-badge">3 activas</span>
+        </div>
+
+        <!--
+          BACKEND: Reemplazar contenido de #alerts-list con datos reales
+          desde API_STUBS.getAlerts()
+          Cada alerta debe tener data-alert-id="<id>"
+        -->
+        <div id="alerts-list">
+
+          <!-- Alerta crítica 1 -->
+          <div class="alert red" data-alert-id="alert-001" style="position:relative;">
+            <span class="alert-icon">🔴</span>
+            <div style="flex:1;">
+              <strong>Dispositivo sin cifrado detectado</strong>
+              <div style="font-size:12px;margin-top:2px;">
+                Samsung Galaxy A54 — Dr. Pérez · Medicina Interna
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                Detectado hace 12 min · Política: Cifrado AES-256 requerido
+              </div>
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                <!--
+                  BACKEND: Navegar al dispositivo involucrado
+                -->
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="location.href='devices.html'">
+                  Ver dispositivo
+                </button>
+                <!--
+                  BACKEND: Forzar cifrado → POST /api/v1/devices/dev-002/encrypt
+                -->
+                <button class="btn btn-orange" style="padding:4px 10px;font-size:11px;"
+                        onclick="API_STUBS.enforceEncryption('dev-002').then(() => showToast('Cifrado forzado enviado', 'success'))">
+                  🔐 Forzar cifrado
+                </button>
+                <!--
+                  BACKEND: Resolver alerta → PATCH /api/v1/alerts/alert-001 { status: 'resolved' }
+                -->
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="resolveAlert('alert-001', this)">
+                  ✓ Resolver
+                </button>
+              </div>
+            </div>
+            <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;position:absolute;top:12px;right:14px;">
+              Hace 12 min
+            </span>
+          </div>
+
+          <!-- Alerta advertencia 1 -->
+          <div class="alert orange" data-alert-id="alert-002" style="position:relative;">
+            <span class="alert-icon">🟠</span>
+            <div style="flex:1;">
+              <strong>Sin código de acceso configurado</strong>
+              <div style="font-size:12px;margin-top:2px;">
+                iPhone 13 — Enf. García · Urgencias
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                Detectado hace 47 min · Política: PIN de 6 dígitos obligatorio
+              </div>
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="location.href='devices.html'">
+                  Ver dispositivo
+                </button>
+                <!--
+                  BACKEND: Enviar mensaje push al usuario
+                  POST /api/v1/devices/dev-003/message
+                -->
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="API_STUBS.pushMessage('dev-003', 'Por favor configure un código de acceso de 6 dígitos.').then(() => showToast('Mensaje enviado', 'success'))">
+                  💬 Notificar usuario
+                </button>
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="resolveAlert('alert-002', this)">
+                  ✓ Resolver
+                </button>
+              </div>
+            </div>
+            <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;position:absolute;top:12px;right:14px;">
+              Hace 47 min
+            </span>
+          </div>
+
+          <!-- Alerta informativa -->
+          <div class="alert blue" data-alert-id="alert-003" style="position:relative;">
+            <span class="alert-icon">🔵</span>
+            <div style="flex:1;">
+              <strong>Actualización de SO pendiente</strong>
+              <div style="font-size:12px;margin-top:2px;">
+                3 dispositivos con iOS 16 — Actualización a iOS 17.4 disponible
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                Detectado hace 2 horas · Política: SO actualizado en 72 horas
+              </div>
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="location.href='devices.html'">
+                  Ver dispositivos
+                </button>
+                <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                        onclick="resolveAlert('alert-003', this)">
+                  ✓ Resolver
+                </button>
+              </div>
+            </div>
+            <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;position:absolute;top:12px;right:14px;">
+              Hace 2h
+            </span>
+          </div>
+
+        </div><!-- /#alerts-list -->
+      </div>
+
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    /**
+     * Resolve a single alert visually and via API
+     * BACKEND: Reemplazar el stub con la llamada real
+     */
+    async function resolveAlert(alertId, btn) {
+      await API_STUBS.resolveAlert(alertId);
+
+      // Remove the alert card from view
+      const alertEl = document.querySelector(`[data-alert-id="${alertId}"]`);
+      if (alertEl) {
+        alertEl.style.opacity = '0';
+        alertEl.style.transition = 'opacity 0.3s';
+        setTimeout(() => alertEl.remove(), 300);
+      }
+      showToast('Alerta resuelta correctamente.', 'success');
+    }
+
+    function resolveAllAlerts() {
+      // BACKEND: PATCH /api/v1/alerts/resolve-all
+      document.querySelectorAll('#alerts-list [data-alert-id]').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      });
+      showToast('Todas las alertas marcadas como resueltas.', 'success');
+    }
+  </script>
+</body>
+</html>

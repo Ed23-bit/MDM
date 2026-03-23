@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Políticas de Seguridad — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>🛡️ Políticas de Seguridad</h2>
+          <p>Gestión de políticas MDM aplicadas a dispositivos clínicos</p>
+        </div>
+      </div>
+
+
+      <!-- ── KPIs ─────────────── -->
+      <div class="cards-row cols-3">
+        <div class="stat-card blue">
+          <div class="stat-label">Políticas activas</div>
+          <div class="stat-value blue" id="kpi-policies-active">9</div>
+          <div class="stat-sub">De 11 configuradas</div>
+          <div class="stat-icon">🛡️</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Cobertura</div>
+          <div class="stat-value green" id="kpi-policy-coverage">100%</div>
+          <div class="stat-sub">12 / 12 dispositivos</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Pendientes revisión</div>
+          <div class="stat-value orange" id="kpi-policies-review">2</div>
+          <div class="stat-sub">Vencen en 30 días</div>
+          <div class="stat-icon">⏰</div>
+        </div>
+      </div>
+
+      <!-- ── Lista de políticas ─── -->
+      <!--
+        BACKEND: Datos desde API_STUBS.getPolicies()
+        Endpoint: GET /api/v1/policies
+        Cada toggle llama a API_STUBS.togglePolicy(policyId, enabled)
+        Endpoint: PATCH /api/v1/policies/:id  { enabled: bool }
+      -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🛡️</span> Políticas configuradas</div>
+          <!--
+            BACKEND: Crear nueva política → POST /api/v1/policies
+          -->
+          <button class="btn btn-primary" style="padding:5px 12px;font-size:12px;"
+                  id="btn-new-policy" onclick="openModal('modal-new-policy')">
+            + Nueva política
+          </button>
+        </div>
+
+        <div id="policies-list">
+          <div class="policy-row" data-policy-id="pol-001">
+            <div class="policy-icon" style="background:var(--blue-lt);">🔑</div>
+            <div>
+              <div class="policy-name">Código de acceso obligatorio</div>
+              <div class="policy-desc">PIN mínimo 6 dígitos · Bloqueo tras 5 intentos</div>
+            </div>
+            <div class="policy-meta">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">iOS · Android</div>
+              <button class="toggle on" id="toggle-pol-001"
+                      onclick="handleToggle('pol-001', this)"></button>
+            </div>
+          </div>
+          <div class="policy-row" data-policy-id="pol-002">
+            <div class="policy-icon" style="background:var(--green-lt);">🔐</div>
+            <div>
+              <div class="policy-name">Cifrado AES-256 requerido</div>
+              <div class="policy-desc">Cifrado completo del almacenamiento del dispositivo</div>
+            </div>
+            <div class="policy-meta">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Todos</div>
+              <button class="toggle on" id="toggle-pol-002"
+                      onclick="handleToggle('pol-002', this)"></button>
+            </div>
+          </div>
+          <div class="policy-row" data-policy-id="pol-003">
+            <div class="policy-icon" style="background:var(--orange-lt);">📡</div>
+            <div>
+              <div class="policy-name">VPN obligatoria fuera de sede</div>
+              <div class="policy-desc">Conexión VPN requerida en redes no corporativas</div>
+            </div>
+            <div class="policy-meta">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">iOS · Android</div>
+              <button class="toggle on" id="toggle-pol-003"
+                      onclick="handleToggle('pol-003', this)"></button>
+            </div>
+          </div>
+          <div class="policy-row" data-policy-id="pol-004">
+            <div class="policy-icon" style="background:var(--red-lt);">🚫</div>
+            <div>
+              <div class="policy-name">Bloquear apps no aprobadas</div>
+              <div class="policy-desc">Solo apps del catálogo SecureHealth permitidas</div>
+            </div>
+            <div class="policy-meta">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">iOS</div>
+              <button class="toggle off" id="toggle-pol-004"
+                      onclick="handleToggle('pol-004', this)"></button>
+            </div>
+          </div>
+          <div class="policy-row" data-policy-id="pol-005">
+            <div class="policy-icon" style="background:var(--teal-lt);">📸</div>
+            <div>
+              <div class="policy-name">Restricción de captura de pantalla</div>
+              <div class="policy-desc">Deshabilitar screenshots en apps clínicas</div>
+            </div>
+            <div class="policy-meta">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">iOS · Android</div>
+              <button class="toggle on" id="toggle-pol-005"
+                      onclick="handleToggle('pol-005', this)"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  <!-- Modal: Nueva política -->
+  <div class="modal-overlay" id="modal-new-policy">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🛡️ Nueva política</div>
+        <button class="modal-close" onclick="closeModal('modal-new-policy')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre *</label>
+        <input class="form-input" type="text" id="pol-name" placeholder="ej. Restricción de Bluetooth">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <input class="form-input" type="text" id="pol-desc" placeholder="Describe qué controla esta política">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Plataforma</label>
+          <select class="form-select" id="pol-platform">
+            <option value="all">Todos</option>
+            <option value="ios">iOS</option>
+            <option value="android">Android</option>
+            <option value="windows">Windows</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado inicial</label>
+          <select class="form-select" id="pol-enabled">
+            <option value="1">Activada</option>
+            <option value="0">Desactivada</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-new-policy')">Cancelar</button>
+        <!--
+          BACKEND: POST /api/v1/policies
+          Body: { name, description, platform, enabled }
+        -->
+        <button class="btn btn-primary" id="btn-submit-policy"
+                onclick="submitNewPolicy()">Crear política</button>
+      </div>
+    </div>
+  </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Políticas de Seguridad
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+
+    function handleToggle(policyId, btn) {
+      const isOn = btn.classList.contains('on');
+      btn.classList.toggle('on', !isOn);
+      btn.classList.toggle('off', isOn);
+      // BACKEND: PATCH /api/v1/policies/:id  { enabled: !isOn }
+      API_STUBS.togglePolicy(policyId, !isOn)
+        .then(() => showToast(`Política ${!isOn ? 'activada' : 'desactivada'}`, 'success'));
+    }
+
+    function submitNewPolicy() {
+      const payload = {
+        name:     document.getElementById('pol-name').value,
+        desc:     document.getElementById('pol-desc').value,
+        platform: document.getElementById('pol-platform').value,
+        enabled:  document.getElementById('pol-enabled').value === '1',
+      };
+      if (!payload.name) { showToast('El nombre es requerido.', 'warning'); return; }
+      API_STUBS.savePolicy(null, payload)
+        .then(() => { closeModal('modal-new-policy'); showToast('Política creada', 'success'); });
+    }
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuración — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>⚙️ Configuración</h2>
+          <p>Configuración global de la plataforma SecureHealth UEM</p>
+        </div>
+      </div>
+
+
+      <div class="cards-row cols-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🏥</span> Organización</div>
+          </div>
+          <!--
+            BACKEND: Datos desde GET /api/v1/settings
+            Guardar con PUT /api/v1/settings  { org: {...} }
+          -->
+          <div class="form-group">
+            <label class="form-label">Nombre de la organización</label>
+            <input class="form-input" type="text" id="setting-org-name"
+                   value="Hospital General SecureHealth" placeholder="Nombre del hospital / clínica">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dominio de correo corporativo</label>
+            <input class="form-input" type="text" id="setting-org-domain"
+                   value="securehealth.med" placeholder="ej. hospital.org">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Zona horaria</label>
+            <select class="form-select" id="setting-timezone">
+              <option value="America/Santo_Domingo">América/Santo_Domingo (UTC-4)</option>
+              <option value="America/New_York">América/New_York (UTC-5)</option>
+              <option value="Europe/Madrid">Europa/Madrid (UTC+1)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-save-org"
+                  onclick="saveSettings('org')">
+            💾 Guardar cambios
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🔔</span> Notificaciones</div>
+          </div>
+          <!--
+            BACKEND: PUT /api/v1/settings  { notifications: {...} }
+          -->
+          <div class="form-group">
+            <label class="form-label">Correo para alertas críticas</label>
+            <input class="form-input" type="email" id="setting-alert-email"
+                   value="admin@securehealth.med" placeholder="admin@hospital.org">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frecuencia de reportes automáticos</label>
+            <select class="form-select" id="setting-report-freq">
+              <option value="daily">Diario</option>
+              <option value="weekly" selected>Semanal</option>
+              <option value="monthly">Mensual</option>
+              <option value="never">Nunca</option>
+            </select>
+          </div>
+          <div class="policy-row" style="border:none;padding:8px 0;">
+            <div>
+              <div class="policy-name">Alertas por Slack / webhook</div>
+              <div class="policy-desc">Enviar alertas críticas a un webhook</div>
+            </div>
+            <button class="toggle off" id="toggle-slack"
+                    onclick="this.classList.toggle('on'); this.classList.toggle('off')"></button>
+          </div>
+          <button class="btn btn-primary" id="btn-save-notif"
+                  onclick="saveSettings('notifications')">
+            💾 Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🔗</span> Integraciones</div>
+        </div>
+        <!--
+          BACKEND: PUT /api/v1/settings  { integrations: {...} }
+        -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">URL de Active Directory / LDAP</label>
+            <input class="form-input" type="text" id="setting-ldap"
+                   placeholder="ldap://directorio.hospital.org">
+          </div>
+          <div class="form-group">
+            <label class="form-label">API key EMM (opcional)</label>
+            <input class="form-input" type="password" id="setting-emm-key"
+                   placeholder="••••••••••••••••">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook URL (Slack / Teams)</label>
+          <input class="form-input" type="url" id="setting-webhook"
+                 placeholder="https://hooks.slack.com/services/...">
+        </div>
+        <button class="btn btn-primary" id="btn-save-integrations"
+                onclick="saveSettings('integrations')">
+          💾 Guardar integraciones
+        </button>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Configuración
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+
+    function saveSettings(section) {
+      // BACKEND: PUT /api/v1/settings  { [section]: formValues }
+      API_STUBS.saveSettings({ section })
+        .then(() => showToast('Configuración guardada correctamente', 'success'));
+    }
+
+  </script>
+</body>
+</html>

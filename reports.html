@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>📈 Reportes</h2>
+          <p>Generación y descarga de reportes de cumplimiento y seguridad</p>
+        </div>
+      </div>
+
+
+      <div class="cards-row cols-3">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">✅</span> Reporte de cumplimiento</div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+            Resumen HIPAA · GDPR · ISO 27001 con estado por dispositivo.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Formato</label>
+            <select class="form-select" id="fmt-compliance">
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+              <option value="xlsx">Excel</option>
+            </select>
+          </div>
+          <!--
+            BACKEND: POST /api/v1/reports/generate  { type: 'compliance', format }
+          -->
+          <button class="btn btn-primary" style="width:100%;" id="btn-gen-compliance"
+                  onclick="generateReport('compliance', 'fmt-compliance')">
+            📄 Generar reporte
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📱</span> Inventario de dispositivos</div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+            Listado completo con estado, SO, cifrado y última actividad.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Formato</label>
+            <select class="form-select" id="fmt-devices">
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+              <option value="xlsx">Excel</option>
+            </select>
+          </div>
+          <!--
+            BACKEND: POST /api/v1/reports/generate  { type: 'devices', format }
+          -->
+          <button class="btn btn-primary" style="width:100%;" id="btn-gen-devices"
+                  onclick="generateReport('devices', 'fmt-devices')">
+            📄 Generar reporte
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🔔</span> Historial de alertas</div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+            Todas las alertas del período seleccionado con resolución.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Formato</label>
+            <select class="form-select" id="fmt-alerts">
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+          <!--
+            BACKEND: POST /api/v1/reports/generate  { type: 'alerts', format }
+          -->
+          <button class="btn btn-primary" style="width:100%;" id="btn-gen-alerts"
+                  onclick="generateReport('alerts', 'fmt-alerts')">
+            📄 Generar reporte
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📥</span> Reportes generados recientemente</div>
+        </div>
+        <!--
+          BACKEND: GET /api/v1/reports?limit=10
+        -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nombre</th><th>Tipo</th><th>Generado</th><th>Por</th><th>Formato</th><th>Descarga</th></tr>
+            </thead>
+            <tbody id="reports-tbody">
+              <tr>
+                <td>Cumplimiento — Marzo 2024</td>
+                <td><span class="badge blue">Cumplimiento</span></td>
+                <td class="td-mono">2024-03-21 08:00</td>
+                <td>admin</td>
+                <td class="td-mono">PDF</td>
+                <td>
+                  <!--
+                    BACKEND: GET /api/v1/reports/rpt-001/download
+                  -->
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                          onclick="showToast('Descarga iniciada', 'info')">
+                    ⬇ Descargar
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>Inventario Q1 2024</td>
+                <td><span class="badge green">Dispositivos</span></td>
+                <td class="td-mono">2024-03-15 10:30</td>
+                <td>admin</td>
+                <td class="td-mono">CSV</td>
+                <td>
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                          onclick="showToast('Descarga iniciada', 'info')">
+                    ⬇ Descargar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Reportes
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+
+    function generateReport(type, fmtSelectId) {
+      const format = document.getElementById(fmtSelectId).value;
+      showToast(`Generando reporte ${type} en ${format.toUpperCase()}…`, 'info');
+      // BACKEND: POST /api/v1/reports/generate  { type, format }
+      API_STUBS.generateReport(type, { format })
+        .then(() => showToast('Reporte listo para descarga', 'success'));
+    }
+
+  </script>
+</body>
+</html>

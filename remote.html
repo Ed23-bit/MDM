@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acciones Remotas — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>⚡ Acciones Remotas</h2>
+          <p>Ejecuta acciones remotas sobre dispositivos clínicos</p>
+        </div>
+      </div>
+
+
+      <div class="alert orange" style="margin-bottom:20px;">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>Zona de acciones críticas</strong>
+        Las acciones de borrado remoto son irreversibles. Requieren confirmación explícita.</div>
+      </div>
+      <!--
+        BACKEND: Tabla desde API_STUBS.getDevices()
+        Botones de acción llaman a los stubs correspondientes
+      -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">⚡</span> Acciones por dispositivo</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dispositivo</th><th>Estado</th><th>Bloquear</th><th>Mensaje</th><th>Wipe</th></tr>
+            </thead>
+            <tbody id="remote-tbody">
+              <tr data-device-id="dev-001">
+                <td><div class="dev-cell"><div class="dev-icon ios">🍎</div><div><div class="dev-name">iPhone 15 Pro</div><div class="dev-user">Dr. Martínez</div></div></div></td>
+                <td><span class="badge green">En línea</span></td>
+                <td>
+                  <!-- BACKEND: POST /api/v1/devices/dev-001/lock -->
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                          onclick="confirmAction('¿Bloquear iPhone 15 Pro remotamente?', () => API_STUBS.remoteLock('dev-001').then(() => showToast('Dispositivo bloqueado', 'success')))">
+                    🔒 Bloquear
+                  </button>
+                </td>
+                <td>
+                  <!-- BACKEND: POST /api/v1/devices/dev-001/message -->
+                  <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                          onclick="openMessageModal('dev-001','iPhone 15 Pro')">
+                    💬 Mensaje
+                  </button>
+                </td>
+                <td>
+                  <!-- BACKEND: POST /api/v1/devices/dev-001/wipe — DESTRUCTIVO -->
+                  <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;"
+                          onclick="confirmAction('⚠️ BORRAR TODOS LOS DATOS de iPhone 15 Pro? Esta acción NO se puede deshacer.', () => API_STUBS.remoteWipe('dev-001').then(() => showToast('Wipe enviado', 'success')))">
+                    🗑 Wipe
+                  </button>
+                </td>
+              </tr>
+              <tr data-device-id="dev-002">
+                <td><div class="dev-cell"><div class="dev-icon android">🤖</div><div><div class="dev-name">Samsung Galaxy A54</div><div class="dev-user">Dr. Pérez</div></div></div></td>
+                <td><span class="badge green">En línea</span></td>
+                <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="confirmAction('¿Bloquear Samsung Galaxy A54?', () => API_STUBS.remoteLock('dev-002').then(() => showToast('Bloqueado', 'success')))">🔒 Bloquear</button></td>
+                <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="openMessageModal('dev-002','Samsung Galaxy A54')">💬 Mensaje</button></td>
+                <td><button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="confirmAction('⚠️ BORRAR datos de Samsung Galaxy A54?', () => API_STUBS.remoteWipe('dev-002').then(() => showToast('Wipe enviado', 'success')))">🗑 Wipe</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+  <!-- Modal: Push message -->
+  <div class="modal-overlay" id="modal-message">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">💬 Enviar mensaje al dispositivo</div>
+        <button class="modal-close" onclick="closeModal('modal-message')">×</button>
+      </div>
+      <input type="hidden" id="msg-device-id">
+      <div class="form-group">
+        <label class="form-label">Dispositivo destino</label>
+        <input class="form-input" type="text" id="msg-device-name" readonly style="background:var(--bg);">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mensaje *</label>
+        <input class="form-input" type="text" id="msg-text" placeholder="ej. Por favor contacte a TI inmediatamente.">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-message')">Cancelar</button>
+        <!--
+          BACKEND: POST /api/v1/devices/:id/message  { message: string }
+        -->
+        <button class="btn btn-primary" id="btn-send-message"
+                onclick="sendPushMessage()">Enviar mensaje</button>
+      </div>
+    </div>
+  </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Acciones Remotas
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+
+    function openMessageModal(deviceId, deviceName) {
+      document.getElementById('msg-device-id').value   = deviceId;
+      document.getElementById('msg-device-name').value = deviceName;
+      openModal('modal-message');
+    }
+
+    function sendPushMessage() {
+      const deviceId = document.getElementById('msg-device-id').value;
+      const text     = document.getElementById('msg-text').value;
+      if (!text) { showToast('Escribe un mensaje antes de enviar.', 'warning'); return; }
+      API_STUBS.pushMessage(deviceId, text)
+        .then(() => { closeModal('modal-message'); showToast('Mensaje enviado', 'success'); });
+    }
+
+  </script>
+</body>
+</html>

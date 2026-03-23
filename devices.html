@@ -2,67 +2,370 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Devices</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dispositivos — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
 </head>
-
 <body>
 
-<div class="container">
-
-  <aside class="sidebar">
-    <div class="logo">
-      <img src="logo.png" />
-      <h2>Secure Health</h2>
-    </div>
-
-    <nav>
-      <a href="index.html">Dashboard</a>
-      <a href="devices.html">Devices</a>
-    </nav>
-  </aside>
+  <div id="sidebar-mount"></div>
 
   <div class="main">
 
-    <header class="topbar">
-      <h1>Devices</h1>
-    </header>
-
     <div class="content">
 
-      <h2>Devices</h2>
+      <!-- ── Page Header ─────────────────────────────── -->
+      <div class="page-header">
+        <div>
+          <h2>Dispositivos</h2>
+          <p>Gestión completa del inventario de dispositivos clínicos</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <!--
+            BACKEND: Exportar listado de dispositivos
+            Endpoint: POST /api/v1/reports/export  { type: 'devices', format: 'csv' }
+          -->
+          <button class="btn btn-secondary" id="btn-export-devices"
+                  onclick="API_STUBS.onExportReport('csv')">
+            ⬇ Exportar CSV
+          </button>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Device</th>
-            <th>User</th>
-            <th>Status</th>
-            <th>Last Seen</th>
-          </tr>
-        </thead>
+          <!--
+            BACKEND: Abre modal para inscribir un dispositivo nuevo
+            Endpoint: POST /api/v1/devices/enroll
+          -->
+          <button class="btn btn-primary" id="btn-open-enroll"
+                  onclick="openModal('modal-enroll')">
+            + Inscribir dispositivo
+          </button>
+        </div>
+      </div>
 
-        <tbody>
-          <tr>
-            <td>iPhone 13</td>
-            <td>Dr. Juan</td>
-            <td><span class="badge green">Active</span></td>
-            <td>2 min ago</td>
-          </tr>
+      <!-- ── Filtros ───────────────────────────────────── -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+            <label class="form-label">Buscar dispositivo</label>
+            <!--
+              BACKEND: Filtro de búsqueda en tiempo real
+              Llama a API_STUBS.filterDevices(query) en el evento input
+            -->
+            <input class="form-input" type="text" id="filter-search"
+                   placeholder="Nombre, usuario, serial…"
+                   oninput="API_STUBS.filterDevices(this.value)">
+          </div>
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Sistema operativo</label>
+            <!--
+              BACKEND: Filtro por OS → GET /api/v1/devices?os=<value>
+            -->
+            <select class="form-select" id="filter-os"
+                    onchange="API_STUBS.getDevices({ os: this.value })">
+              <option value="">Todos</option>
+              <option value="ios">iOS</option>
+              <option value="android">Android</option>
+              <option value="windows">Windows</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Estado</label>
+            <!--
+              BACKEND: Filtro por estado → GET /api/v1/devices?status=<value>
+            -->
+            <select class="form-select" id="filter-status"
+                    onchange="API_STUBS.getDevices({ status: this.value })">
+              <option value="">Todos</option>
+              <option value="compliant">Conforme</option>
+              <option value="non_compliant">No conforme</option>
+              <option value="warning">Advertencia</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary" id="btn-clear-filters"
+                  onclick="clearFilters()">
+            ✕ Limpiar filtros
+          </button>
+        </div>
+      </div>
 
-          <tr>
-            <td>Samsung S21</td>
-            <td>Ana</td>
-            <td><span class="badge gray">Inactive</span></td>
-            <td>1h ago</td>
-          </tr>
+      <!-- ── Tabla de dispositivos ─────────────────────── -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📱</span> Inventario de dispositivos</div>
+          <!--
+            BACKEND: Actualizar conteo con datos reales
+          -->
+          <span class="badge blue" id="device-count-badge">12 dispositivos</span>
+        </div>
+        <div class="table-wrap">
+          <!--
+            BACKEND: Poblar <tbody id="devices-tbody"> con los resultados de
+            API_STUBS.getDevices()  →  GET /api/v1/devices
+            Cada fila debe tener data-device-id="<id>" para identificarla
+          -->
+          <table>
+            <thead>
+              <tr>
+                <th>Dispositivo</th>
+                <th>SO / Versión</th>
+                <th>Estado</th>
+                <th>Cifrado</th>
+                <th>Última actividad</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="devices-tbody">
+              <!-- Fila de ejemplo -->
+              <tr data-device-id="dev-001">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon ios">🍎</div>
+                    <div>
+                      <div class="dev-name">iPhone 15 Pro</div>
+                      <div class="dev-user">Dr. Martínez · Cardiología</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="td-mono">iOS 17.4</td>
+                <td><span class="badge green">Conforme</span></td>
+                <td><span class="badge green">Activo</span></td>
+                <td class="td-mono">Hace 5 min</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <!--
+                      BACKEND: Ver detalle → GET /api/v1/devices/dev-001
+                    -->
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-001')">
+                      👁 Ver
+                    </button>
+                    <!--
+                      BACKEND: Bloquear dispositivo → POST /api/v1/devices/dev-001/lock
+                    -->
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="confirmAction('¿Bloquear iPhone 15 Pro?', () => API_STUBS.remoteLock('dev-001'))">
+                      🔒 Bloquear
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-device-id="dev-002">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon android">🤖</div>
+                    <div>
+                      <div class="dev-name">Samsung Galaxy A54</div>
+                      <div class="dev-user">Dr. Pérez · Medicina Interna</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="td-mono">Android 13</td>
+                <td><span class="badge red">No conforme</span></td>
+                <td><span class="badge red">Inactivo</span></td>
+                <td class="td-mono">Hace 12 min</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-002')">
+                      👁 Ver
+                    </button>
+                    <!--
+                      BACKEND: Forzar cifrado → POST /api/v1/devices/dev-002/encrypt
+                    -->
+                    <button class="btn btn-orange" style="padding:4px 10px;font-size:11px;"
+                            onclick="confirmAction('¿Forzar cifrado en Samsung Galaxy A54?', () => API_STUBS.enforceEncryption('dev-002'))">
+                      🔐 Cifrar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-device-id="dev-003">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon ios">🍎</div>
+                    <div>
+                      <div class="dev-name">iPhone 13</div>
+                      <div class="dev-user">Enf. García · Urgencias</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="td-mono">iOS 16.7</td>
+                <td><span class="badge orange">Advertencia</span></td>
+                <td><span class="badge green">Activo</span></td>
+                <td class="td-mono">Hace 47 min</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-003')">
+                      👁 Ver
+                    </button>
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="confirmAction('¿Bloquear iPhone 13?', () => API_STUBS.remoteLock('dev-003'))">
+                      🔒 Bloquear
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-device-id="dev-004">
+                <td>
+                  <div class="dev-cell">
+                    <div class="dev-icon windows">🪟</div>
+                    <div>
+                      <div class="dev-name">Surface Pro 9</div>
+                      <div class="dev-user">Admin TI · Sistemas</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="td-mono">Win 11 22H2</td>
+                <td><span class="badge green">Conforme</span></td>
+                <td><span class="badge green">Activo</span></td>
+                <td class="td-mono">Hace 1 hora</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
+                            onclick="API_STUBS.getDeviceDetail('dev-004')">
+                      👁 Ver
+                    </button>
+                    <!--
+                      BACKEND: Borrado remoto → POST /api/v1/devices/dev-004/wipe
+                      ADVERTENCIA: Acción destructiva — requiere confirmación
+                    -->
+                    <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;"
+                            onclick="confirmAction('⚠️ ¿Borrar TODOS los datos de Surface Pro 9? Esta acción no se puede deshacer.', () => API_STUBS.remoteWipe('dev-004'))">
+                      🗑 Wipe
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        </tbody>
-      </table>
+        <!-- Paginación -->
+        <!--
+          BACKEND: Implementar paginación real
+          Endpoint: GET /api/v1/devices?page=<n>&limit=20
+        -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <span style="font-size:12px;color:var(--muted);" id="pagination-info">
+            Mostrando 1–12 de 12 dispositivos
+          </span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary" id="btn-prev-page" style="padding:5px 12px;"
+                    onclick="API_STUBS.getDevices({ page: getCurrentPage() - 1 })" disabled>
+              ← Anterior
+            </button>
+            <button class="btn btn-secondary" id="btn-next-page" style="padding:5px 12px;"
+                    onclick="API_STUBS.getDevices({ page: getCurrentPage() + 1 })" disabled>
+              Siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
 
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <!-- ── Modal: Inscribir dispositivo ────────────────── -->
+  <!--
+    BACKEND: Al hacer submit, llama a API_STUBS.enrollDevice(payload)
+    Endpoint: POST /api/v1/devices/enroll
+    Response esperado: { deviceId, enrollmentUrl } → mostrar QR o link al usuario
+  -->
+  <div class="modal-overlay" id="modal-enroll">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📱 Inscribir nuevo dispositivo</div>
+        <button class="modal-close" onclick="closeModal('modal-enroll')">×</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre del dispositivo *</label>
+          <input class="form-input" type="text" id="enroll-name" placeholder="ej. iPhone 15 Pro — Dr. Ruiz">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sistema operativo *</label>
+          <select class="form-select" id="enroll-os">
+            <option value="">Seleccionar…</option>
+            <option value="ios">iOS / iPadOS</option>
+            <option value="android">Android</option>
+            <option value="windows">Windows</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Asignar a usuario *</label>
+          <!--
+            BACKEND: Poblar opciones desde GET /api/v1/users
+          -->
+          <select class="form-select" id="enroll-user">
+            <option value="">Seleccionar usuario…</option>
+            <option value="u-001">Dr. Martínez</option>
+            <option value="u-002">Dr. Pérez</option>
+            <option value="u-003">Enf. García</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departamento</label>
+          <input class="form-input" type="text" id="enroll-dept" placeholder="ej. Cardiología">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Número de serie (opcional)</label>
+        <input class="form-input" type="text" id="enroll-serial" placeholder="ej. F2LWH9ABCDEF">
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-enroll')">Cancelar</button>
+        <button class="btn btn-primary" id="btn-submit-enroll"
+                onclick="submitEnrollment()">
+          Inscribir dispositivo
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
+  <script src="shared.js"></script>
+  <script>
+    let currentPage = 1;
+    function getCurrentPage() { return currentPage; }
+
+    function clearFilters() {
+      document.getElementById('filter-search').value  = '';
+      document.getElementById('filter-os').value      = '';
+      document.getElementById('filter-status').value  = '';
+      API_STUBS.getDevices({});
+    }
+
+    function submitEnrollment() {
+      const payload = {
+        name:     document.getElementById('enroll-name').value,
+        os:       document.getElementById('enroll-os').value,
+        userId:   document.getElementById('enroll-user').value,
+        dept:     document.getElementById('enroll-dept').value,
+        serial:   document.getElementById('enroll-serial').value,
+      };
+
+      if (!payload.name || !payload.os || !payload.userId) {
+        showToast('Por favor completa los campos requeridos.', 'warning');
+        return;
+      }
+
+      // BACKEND: Reemplazar con llamada real
+      API_STUBS.enrollDevice(payload).then(() => {
+        closeModal('modal-enroll');
+        showToast('Dispositivo inscrito correctamente.', 'success');
+      }).catch(() => {
+        showToast('Error al inscribir el dispositivo.', 'error');
+      });
+    }
+
+    // Auto-open enroll modal if URL hash is #enroll
+    document.addEventListener('DOMContentLoaded', () => {
+      if (location.hash === '#enroll') openModal('modal-enroll');
+    });
+  </script>
 </body>
 </html>

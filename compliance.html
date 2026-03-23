@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cumplimiento — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>✅ Cumplimiento</h2>
+          <p>Estado de cumplimiento normativo HIPAA, GDPR e ISO 27001</p>
+        </div>
+      </div>
+
+
+      <!--
+        BACKEND: Datos desde API_STUBS.getComplianceSummary()
+        Endpoint: GET /api/v1/compliance/summary
+      -->
+      <div class="cards-row cols-3">
+        <div class="stat-card green">
+          <div class="stat-label">HIPAA</div>
+          <div class="stat-value green" id="kpi-hipaa">94%</div>
+          <div class="stat-sub">2 controles pendientes</div>
+          <div class="prog-bar"><div class="prog-fill green" style="width:94%"></div></div>
+          <div class="stat-icon">🏥</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">GDPR</div>
+          <div class="stat-value blue" id="kpi-gdpr">88%</div>
+          <div class="stat-sub">3 controles pendientes</div>
+          <div class="prog-bar"><div class="prog-fill blue" style="width:88%"></div></div>
+          <div class="stat-icon">🇪🇺</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-label">ISO 27001</div>
+          <div class="stat-value teal" id="kpi-iso">91%</div>
+          <div class="stat-sub">2 controles pendientes</div>
+          <div class="prog-bar"><div class="prog-fill blue" style="width:91%"></div></div>
+          <div class="stat-icon">📋</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">✅</span> Controles de cumplimiento</div>
+          <!--
+            BACKEND: Generar reporte de cumplimiento
+            POST /api/v1/reports/generate  { type: 'compliance' }
+          -->
+          <button class="btn btn-primary" style="padding:5px 12px;font-size:12px;"
+                  id="btn-compliance-report"
+                  onclick="API_STUBS.generateReport('compliance').then(() => showToast('Reporte generado', 'success'))">
+            📄 Generar reporte
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Control</th><th>Marco</th><th>Estado</th><th>Última verificación</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="compliance-tbody">
+              <tr><td>Cifrado en reposo</td><td><span class="badge green">HIPAA</span></td><td><span class="badge green">Conforme</span></td><td class="td-mono">Hoy 09:00</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="API_STUBS.getComplianceSummary()">Verificar</button></td></tr>
+              <tr><td>Autenticación multifactor</td><td><span class="badge blue">GDPR</span></td><td><span class="badge orange">Parcial</span></td><td class="td-mono">Ayer</td><td><button class="btn btn-orange" style="padding:4px 10px;font-size:11px;" onclick="showToast('Remediación iniciada', 'info')">Remediar</button></td></tr>
+              <tr><td>Registro de auditoría</td><td><span class="badge teal">ISO 27001</span></td><td><span class="badge green">Conforme</span></td><td class="td-mono">Hoy 08:30</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="API_STUBS.getComplianceSummary()">Verificar</button></td></tr>
+              <tr><td>Control de acceso basado en roles</td><td><span class="badge green">HIPAA</span></td><td><span class="badge red">No conforme</span></td><td class="td-mono">Hace 3 días</td><td><button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="showToast('Escalado al equipo TI', 'warning')">Escalar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Cumplimiento
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+    // No extra logic for this page
+
+  </script>
+</body>
+</html>

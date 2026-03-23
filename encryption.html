@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cifrado & MFA — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>🔒 Cifrado & MFA</h2>
+          <p>Estado de cifrado y autenticación multifactor por dispositivo</p>
+        </div>
+      </div>
+
+
+      <!--
+        BACKEND: Datos desde API_STUBS.getEncryptionStatus()
+        Endpoint: GET /api/v1/encryption/status
+      -->
+      <div class="cards-row cols-4">
+        <div class="stat-card green"><div class="stat-label">Con cifrado</div><div class="stat-value green" id="kpi-enc-active">11</div><div class="stat-sub">91% del total</div><div class="stat-icon">🔐</div></div>
+        <div class="stat-card red"><div class="stat-label">Sin cifrado</div><div class="stat-value red" id="kpi-enc-missing">1</div><div class="stat-sub">Acción requerida</div><div class="stat-icon">🔓</div></div>
+        <div class="stat-card blue"><div class="stat-label">MFA activado</div><div class="stat-value blue" id="kpi-mfa-active">10</div><div class="stat-sub">83% del total</div><div class="stat-icon">🔑</div></div>
+        <div class="stat-card orange"><div class="stat-label">Sin MFA</div><div class="stat-value orange" id="kpi-mfa-missing">2</div><div class="stat-sub">Configurar pronto</div><div class="stat-icon">⚠️</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🔒</span> Estado por dispositivo</div>
+          <!--
+            BACKEND: Forzar cifrado en TODOS los dispositivos no conformes
+            POST /api/v1/encryption/enforce-all
+          -->
+          <button class="btn btn-orange" id="btn-enforce-all-enc"
+                  onclick="confirmAction('¿Forzar cifrado en todos los dispositivos sin cifrado?', () => API_STUBS.enforceEncryption('all').then(() => showToast('Cifrado forzado en todos los dispositivos', 'success')))"
+                  style="padding:5px 12px;font-size:12px;">
+            🔐 Forzar en todos
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dispositivo</th><th>Cifrado</th><th>Algoritmo</th><th>MFA</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="encryption-tbody">
+              <tr data-device-id="dev-001"><td><div class="dev-cell"><div class="dev-icon ios">🍎</div><div><div class="dev-name">iPhone 15 Pro</div><div class="dev-user">Dr. Martínez</div></div></div></td><td><span class="badge green">AES-256</span></td><td class="td-mono">XTS-AES-256</td><td><span class="badge green">Face ID</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="API_STUBS.getDeviceDetail('dev-001')">Ver</button></td></tr>
+              <tr data-device-id="dev-002"><td><div class="dev-cell"><div class="dev-icon android">🤖</div><div><div class="dev-name">Samsung Galaxy A54</div><div class="dev-user">Dr. Pérez</div></div></div></td><td><span class="badge red">Sin cifrado</span></td><td class="td-mono">—</td><td><span class="badge orange">PIN</span></td><td><button class="btn btn-orange" style="padding:4px 10px;font-size:11px;" onclick="API_STUBS.enforceEncryption('dev-002').then(() => showToast('Cifrado forzado', 'success'))">🔐 Forzar</button></td></tr>
+              <tr data-device-id="dev-003"><td><div class="dev-cell"><div class="dev-icon ios">🍎</div><div><div class="dev-name">iPhone 13</div><div class="dev-user">Enf. García</div></div></div></td><td><span class="badge green">AES-256</span></td><td class="td-mono">XTS-AES-256</td><td><span class="badge red">Sin MFA</span></td><td><button class="btn btn-primary" style="padding:4px 10px;font-size:11px;" onclick="showToast('Solicitud de activación MFA enviada', 'info')">Activar MFA</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Cifrado & MFA
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+    // No extra logic for this page
+
+  </script>
+</body>
+</html>

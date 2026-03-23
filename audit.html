@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>📋 Auditoría</h2>
+          <p>Registro completo de eventos y acciones de la plataforma</p>
+        </div>
+      </div>
+
+
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Desde</label>
+            <!--
+              BACKEND: GET /api/v1/audit?from=<date>
+            -->
+            <input class="form-input" type="date" id="audit-from"
+                   onchange="API_STUBS.getAuditLog({ from: this.value })">
+          </div>
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Hasta</label>
+            <input class="form-input" type="date" id="audit-to"
+                   onchange="API_STUBS.getAuditLog({ to: this.value })">
+          </div>
+          <div class="form-group" style="margin:0;min-width:140px;">
+            <label class="form-label">Tipo de evento</label>
+            <select class="form-select" id="audit-type"
+                    onchange="API_STUBS.getAuditLog({ type: this.value })">
+              <option value="">Todos</option>
+              <option value="enroll">Inscripción</option>
+              <option value="lock">Bloqueo</option>
+              <option value="wipe">Borrado</option>
+              <option value="policy">Política</option>
+              <option value="login">Login</option>
+            </select>
+          </div>
+          <!--
+            BACKEND: Exportar log → API_STUBS.exportAuditLog('csv')
+            Endpoint: POST /api/v1/audit/export  { format: 'csv' }
+          -->
+          <button class="btn btn-primary" id="btn-export-audit"
+                  onclick="API_STUBS.exportAuditLog('csv').then(() => showToast('Log exportado', 'success'))"
+                  style="margin-bottom:0;">
+            ⬇ Exportar CSV
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📋</span> Registro de auditoría</div>
+        </div>
+        <!--
+          BACKEND: Poblar desde API_STUBS.getAuditLog()
+          Endpoint: GET /api/v1/audit?page=&from=&to=&type=
+        -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Timestamp</th><th>Evento</th><th>Actor</th><th>Dispositivo</th><th>Resultado</th></tr>
+            </thead>
+            <tbody id="audit-tbody">
+              <tr><td class="td-mono">2024-03-21 09:14:02</td><td>Dispositivo inscrito</td><td>admin@securehealth</td><td>iPad Pro — Sala Urgencias</td><td><span class="badge green">OK</span></td></tr>
+              <tr><td class="td-mono">2024-03-21 08:58:11</td><td>Alerta de cifrado generada</td><td>Sistema</td><td>Samsung Galaxy A54</td><td><span class="badge orange">Pendiente</span></td></tr>
+              <tr><td class="td-mono">2024-03-21 08:30:45</td><td>Política actualizada</td><td>admin@securehealth</td><td>—</td><td><span class="badge green">OK</span></td></tr>
+              <tr><td class="td-mono">2024-03-20 17:12:00</td><td>Login exitoso</td><td>admin@securehealth</td><td>—</td><td><span class="badge green">OK</span></td></tr>
+              <tr><td class="td-mono">2024-03-20 14:05:33</td><td>Bloqueo remoto ejecutado</td><td>admin@securehealth</td><td>iPhone 13</td><td><span class="badge green">OK</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Auditoría
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+    // No extra logic for this page
+
+  </script>
+</body>
+</html>

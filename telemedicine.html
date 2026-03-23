@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telemedicina — SecureHealth UEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+  <div id="sidebar-mount"></div>
+
+  <div class="main">
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <h2>💻 Telemedicina</h2>
+          <p>Supervisión de sesiones de telemedicina y dispositivos asociados</p>
+        </div>
+      </div>
+
+
+      <!--
+        BACKEND: Datos desde API_STUBS.getTelemedicineSessions()
+        Endpoint: GET /api/v1/telemedicine/sessions
+      -->
+      <div class="cards-row cols-3">
+        <div class="stat-card blue"><div class="stat-label">Sesiones hoy</div><div class="stat-value blue" id="kpi-tele-today">14</div><div class="stat-sub">Consultas realizadas</div><div class="stat-icon">💻</div></div>
+        <div class="stat-card green"><div class="stat-label">Sesiones activas</div><div class="stat-value green" id="kpi-tele-active">3</div><div class="stat-sub">En curso ahora</div><div class="stat-icon">🟢</div></div>
+        <div class="stat-card orange"><div class="stat-label">Dispositivos en uso</div><div class="stat-value orange" id="kpi-tele-devices">5</div><div class="stat-sub">Para telemedicina</div><div class="stat-icon">📡</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">💻</span> Sesiones recientes</div>
+          <!--
+            BACKEND: Exportar log de sesiones → POST /api/v1/telemedicine/export
+          -->
+          <button class="btn btn-secondary" style="padding:5px 12px;font-size:12px;"
+                  id="btn-export-tele"
+                  onclick="API_STUBS.onExportReport('csv')">
+            ⬇ Exportar log
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Paciente (ID)</th><th>Médico</th><th>Dispositivo</th><th>Duración</th><th>Estado</th><th>App</th></tr>
+            </thead>
+            <tbody id="telemedicine-tbody">
+              <tr><td class="td-mono">PAC-00123</td><td>Dr. Martínez</td><td>iPhone 15 Pro</td><td class="td-mono">22 min</td><td><span class="badge green">Completada</span></td><td>Doxy.me</td></tr>
+              <tr><td class="td-mono">PAC-00124</td><td>Dra. López</td><td>iPad Pro</td><td class="td-mono">En curso</td><td><span class="badge teal">Activa</span></td><td>Doxy.me</td></tr>
+              <tr><td class="td-mono">PAC-00120</td><td>Dr. Pérez</td><td>Samsung Galaxy A54</td><td class="td-mono">15 min</td><td><span class="badge green">Completada</span></td><td>Doxy.me</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+    </div><!-- /.content -->
+  </div><!-- /.main -->
+
+  <script src="shared.js"></script>
+  <script>
+    /*
+     * PAGE: Telemedicina
+     * ─────────────────────────────────────────────
+     * BACKEND: Agregar lógica específica de esta página aquí.
+     * La función mountLayout() en shared.js ya inyecta el sidebar
+     * y el topbar automáticamente.
+     */
+    // No extra logic for this page
+
+  </script>
+</body>
+</html>
