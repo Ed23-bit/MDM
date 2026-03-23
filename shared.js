@@ -42,6 +42,8 @@ function getSidebarHTML() {
   return `
   <aside class="sidebar">
     <div class="sidebar-header">
+    
+    
       <svg class="logo-mark" viewBox="0 0 34 34" fill="none">
         <rect width="34" height="34" rx="8" fill="#0078d4"/>
         <path d="M9 17 Q9 9 17 9 Q25 9 25 17 Q25 25 17 25"
@@ -53,21 +55,21 @@ function getSidebarHTML() {
       </svg>
       <div class="logo-text">
         <strong>SecureHealth</strong>
-        <span>UEM Platform</span>
+        <span>UEM</span>
       </div>
     </div>
 
     <div class="nav-section">
       <div class="nav-label">Principal</div>
       <a href="index.html"      class="nav-item" id="nav-dashboard">
-        <span class="nav-icon">📊</span> Dashboard
+        <span class="nav-icon"></span> Dashboard
       </a>
       <a href="devices.html"    class="nav-item" id="nav-devices">
-        <span class="nav-icon">📱</span> Dispositivos
+        <span class="nav-icon"></span> Dispositivos
         <span class="nav-badge" id="badge-devices">12</span>
       </a>
       <a href="alerts.html"     class="nav-item" id="nav-alerts">
-        <span class="nav-icon">🔔</span> Alertas
+        <span class="nav-icon"></span> Alertas
         <span class="nav-badge" id="badge-alerts">3</span>
       </a>
     </div>
@@ -75,42 +77,42 @@ function getSidebarHTML() {
     <div class="nav-section">
       <div class="nav-label">Seguridad</div>
       <a href="policies.html"   class="nav-item" id="nav-policies">
-        <span class="nav-icon">🛡️</span> Políticas
+        <span class="nav-icon"></span> Políticas
       </a>
       <a href="compliance.html" class="nav-item" id="nav-compliance">
-        <span class="nav-icon">✅</span> Cumplimiento
+        <span class="nav-icon"></span> Cumplimiento
       </a>
       <a href="encryption.html" class="nav-item" id="nav-encryption">
-        <span class="nav-icon">🔒</span> Cifrado & MFA
+        <span class="nav-icon"></span> Cifrado & MFA
       </a>
       <a href="remote.html"     class="nav-item" id="nav-remote">
-        <span class="nav-icon">⚡</span> Acciones Remotas
+        <span class="nav-icon"></span> Acciones Remotas
       </a>
     </div>
 
     <div class="nav-section">
       <div class="nav-label">Clínico</div>
       <a href="byod.html"         class="nav-item" id="nav-byod">
-        <span class="nav-icon">🏥</span> BYOD Médico
+        <span class="nav-icon"></span> BYOD Médico
       </a>
       <a href="apps.html"         class="nav-item" id="nav-apps">
-        <span class="nav-icon">⚕️</span> Apps Clínicas
+        <span class="nav-icon"></span> Apps Clínicas
       </a>
       <a href="telemedicine.html" class="nav-item" id="nav-telemedicine">
-        <span class="nav-icon">💻</span> Telemedicina
+        <span class="nav-icon"></span> Telemedicina
       </a>
     </div>
 
     <div class="nav-section">
       <div class="nav-label">Administración</div>
       <a href="audit.html"   class="nav-item" id="nav-audit">
-        <span class="nav-icon">📋</span> Auditoría
+        <span class="nav-icon"></span> Auditoría
       </a>
       <a href="reports.html" class="nav-item" id="nav-reports">
-        <span class="nav-icon">📈</span> Reportes
+        <span class="nav-icon"></span> Reportes
       </a>
       <a href="settings.html" class="nav-item" id="nav-settings">
-        <span class="nav-icon">⚙️</span> Configuración
+        <span class="nav-icon"></span> Configuración
       </a>
     </div>
 
@@ -139,7 +141,7 @@ function getTopbarHTML(pageTitle) {
     <!-- TODO (backend): wire up real search via GET /api/v1/search?q=... -->
     <div class="search-bar" id="topbar-search" style="cursor:text;"
          onclick="API_STUBS.onSearchOpen()">
-      🔍&nbsp; Buscar dispositivos, usuarios, políticas…
+      &nbsp; Buscar dispositivos, usuarios, políticas…
     </div>
 
     <div class="topbar-actions">
