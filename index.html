@@ -14,35 +14,28 @@
 </head>
 <body>
 
-  <!-- Sidebar is injected by shared.js -->
+  
   <div id="sidebar-mount"></div>
 
   <div class="main">
-    <!-- Topbar is injected by shared.js -->
+    
 
     <div class="content">
 
-      <!-- ── Page Header ─────────────────────────────── -->
+     
       <div class="page-header">
         <div>
           <h2>Dashboard General</h2>
           <p>Visión global del ecosistema de dispositivos clínicos </p>
         </div>
         <div style="display:flex;gap:8px;">
-          <!--
-            BACKEND: Exportar reporte
-            Llama a API_STUBS.onExportReport('pdf')
-            Endpoint: POST /api/v1/reports/export  { format: 'pdf' }
-          -->
+          
           <button class="btn btn-secondary" id="btn-export-dashboard"
                   onclick="API_STUBS.onExportReport('pdf')">
             ⬇ Exportar
           </button>
 
-          <!--
-            BACKEND: Inscribir nuevo dispositivo
-            Navega a devices.html y abre el modal de inscripción
-          -->
+          
           <button class="btn btn-primary" id="btn-enroll-from-dashboard"
                   onclick="location.href='devices.html#enroll'">
             + Inscribir dispositivo
@@ -82,21 +75,15 @@
      
       <div class="cards-row cols-2">
 
-        <!-- Alertas activas -->
+        
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span class="icon">🚨</span> Alertas activas</div>
-            <!--
-              BACKEND: Navega a alerts.html con todos los detalles
-            -->
+            
             <a class="card-action" href="alerts.html">Ver todas →</a>
           </div>
 
-          <!--
-            BACKEND: Estos alertas se deben generar dinámicamente
-            desde API_STUBS.getAlerts('active')
-            Endpoint: GET /api/v1/alerts?status=active
-          -->
+          
           <div class="alert red">
             <span class="alert-icon">🔴</span>
             <div>
@@ -120,59 +107,54 @@
           </div>
         </div>
 
-        <!-- Postura de seguridad -->
+        
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span class="icon">🛡️</span> Postura de seguridad</div>
             <span class="badge green" id="security-posture-badge">Alto</span>
           </div>
-          <!--
-            BACKEND: Valores desde GET /api/v1/dashboard/stats o /api/v1/compliance/summary
-          -->
+          
           <div style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
               <span>Dispositivos comprometidos</span>
-              <strong style="color:var(--green)" id="stat-compromised">0</strong>
+              <strong id="stat-compromised">0</strong>
             </div>
             <div class="prog-bar"><div class="prog-fill green" style="width:100%"></div></div>
           </div>
           <div style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
               <span>Sin código de acceso</span>
-              <strong style="color:var(--orange)" id="stat-no-passcode">1</strong>
+              <strong id="stat-no-passcode">1</strong>
             </div>
             <div class="prog-bar"><div class="prog-fill orange" style="width:8%"></div></div>
           </div>
           <div style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
               <span>Sin cifrado</span>
-              <strong style="color:var(--red)" id="stat-no-encryption">1</strong>
+              <strong id="stat-no-encryption">1</strong>
             </div>
             <div class="prog-bar"><div class="prog-fill red" style="width:8%"></div></div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
               <span>SO desactualizado</span>
-              <strong style="color:var(--yellow)" id="stat-outdated-os">3</strong>
+              <strong id="stat-outdated-os">3</strong>
             </div>
             <div class="prog-bar"><div class="prog-fill yellow" style="width:25%"></div></div>
           </div>
         </div>
       </div>
 
-      <!-- ── Dispositivos recientes + Distribución OS ──── -->
+     
       <div class="cards-row cols-2-1">
 
-        <!-- Dispositivos recientes -->
+       
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span class="icon">📱</span> Dispositivos recientes</div>
             <a class="card-action" href="devices.html">Ver todos →</a>
           </div>
-          <!--
-            BACKEND: Tabla poblada desde API_STUBS.getDevices({ limit: 5, sort: 'recent' })
-            Endpoint: GET /api/v1/devices?limit=5&sort=recent
-          -->
+         
           <div class="table-wrap">
             <table>
               <thead>
@@ -197,10 +179,7 @@
                   <td><span class="badge green">Conforme</span></td>
                   <td class="td-mono">Hace 5 min</td>
                   <td>
-                    <!--
-                      BACKEND: Ver detalle del dispositivo
-                      Llama a API_STUBS.getDeviceDetail('dev-001')
-                    -->
+                    
                     <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
                             onclick="API_STUBS.getDeviceDetail('dev-001')">
                       Ver
@@ -250,15 +229,12 @@
           </div>
         </div>
 
-        <!-- Distribución por OS -->
+       
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span class="icon">📊</span> Distribución OS</div>
           </div>
-          <!--
-            BACKEND: Datos desde GET /api/v1/dashboard/stats
-            Actualizar los id="os-*" con valores reales
-          -->
+         
           <div class="os-bar-row">
             <div class="os-label">iOS</div>
             <div class="os-bar-bg"><div class="os-bar-fill" id="os-bar-ios" style="width:58%;background:var(--blue)"></div></div>
@@ -316,28 +292,12 @@
         </div>
       </div>
 
-    </div><!-- /.content -->
-  </div><!-- /.main -->
+    </div>
+  </div>
 
   <script src="shared.js"></script>
   <script>
-    /**
-     * DASHBOARD PAGE — page-specific logic
-     * ─────────────────────────────────────
-     * BACKEND: Descomentar y completar el bloque siguiente
-     * para poblar los KPIs desde la API real.
-     */
-    // document.addEventListener('DOMContentLoaded', async () => {
-    //   const stats = await API_STUBS.getDashboardStats();
-    //   document.getElementById('kpi-total-devices').textContent = stats.totalDevices;
-    //   document.getElementById('kpi-compliant').textContent     = stats.compliant;
-    //   document.getElementById('kpi-incidents').textContent     = stats.incidents;
-    //   document.getElementById('kpi-active7').textContent       = stats.activeLast7;
-    //
-    //   const pct = Math.round((stats.compliant / stats.totalDevices) * 100);
-    //   document.getElementById('kpi-compliant-pct').textContent = `${pct}% cumplimiento`;
-    //   document.getElementById('kpi-compliant-bar').style.width = `${pct}%`;
-    // });
+   
   </script>
 </body>
 </html>

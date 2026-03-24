@@ -32,10 +32,9 @@
           <div class="card-header">
             <div class="card-title"><span class="icon">🏥</span> Organización</div>
           </div>
-          <!--
-            BACKEND: Datos desde GET /api/v1/settings
-            Guardar con PUT /api/v1/settings  { org: {...} }
-          -->
+
+          
+
           <div class="form-group">
             <label class="form-label">Nombre de la organización</label>
             <input class="form-input" type="text" id="setting-org-name"
@@ -63,9 +62,9 @@
           <div class="card-header">
             <div class="card-title"><span class="icon">🔔</span> Notificaciones</div>
           </div>
-          <!--
-            BACKEND: PUT /api/v1/settings  { notifications: {...} }
-          -->
+
+          
+
           <div class="form-group">
             <label class="form-label">Correo para alertas críticas</label>
             <input class="form-input" type="email" id="setting-alert-email"
@@ -99,9 +98,9 @@
         <div class="card-header">
           <div class="card-title"><span class="icon">🔗</span> Integraciones</div>
         </div>
-        <!--
-          BACKEND: PUT /api/v1/settings  { integrations: {...} }
-        -->
+
+        
+
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">URL de Active Directory / LDAP</label>
@@ -126,21 +125,18 @@
       </div>
 
 
-    </div><!-- /.content -->
-  </div><!-- /.main -->
+    </div>
+  </div>
 
   <script src="shared.js"></script>
   <script>
-    /*
-     * PAGE: Configuración
-     * ─────────────────────────────────────────────
-     * BACKEND: Agregar lógica específica de esta página aquí.
-     * La función mountLayout() en shared.js ya inyecta el sidebar
-     * y el topbar automáticamente.
-     */
+
+    
 
     function saveSettings(section) {
-      // BACKEND: PUT /api/v1/settings  { [section]: formValues }
+
+      
+
       API_STUBS.saveSettings({ section })
         .then(() => showToast('Configuración guardada correctamente', 'success'));
     }
