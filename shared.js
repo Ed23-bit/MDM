@@ -1,26 +1,13 @@
-/**
- * SecureHealth UEM — shared.js
- *
- * Responsibilities:
- *  1. Inject the sidebar + topbar HTML into every page
- *  2. Mark the correct nav item as active based on current page
- *  3. Export stub functions that backend devs will implement
- *
- * HOW TO USE (backend devs):
- *  - Each page imports this file via <script src="../shared.js"></script>
- *  - Override the API_STUBS object with real fetch calls
- *  - Each button/action already calls the matching stub function
- */
 
-// ─── Configuration ─────────────────────────────────────────────────────────
+
+
 const APP_CONFIG = {
   version: '3.1.0',
-  baseApiUrl: '/api/v1',          // TODO (backend): update to real API base URL
-  refreshIntervalMs: 120_000,     // auto-refresh interval (2 min)
+  baseApiUrl: '/api/v1',          
+  refreshIntervalMs: 120_000,     
 };
 
-// ─── Navigation map ─────────────────────────────────────────────────────────
-// Maps page filename → { title, navId }
+
 const NAV_MAP = {
   'index.html':        { title: 'Dashboard General',       navId: 'nav-dashboard' },
   'devices.html':      { title: 'Dispositivos',            navId: 'nav-devices' },
@@ -37,7 +24,7 @@ const NAV_MAP = {
   'settings.html':     { title: 'Configuración',           navId: 'nav-settings' },
 };
 
-// ─── Sidebar HTML template ────────────────────────────────────────────────
+
 function getSidebarHTML() {
   return `
   <aside class="sidebar">
@@ -127,7 +114,7 @@ function getSidebarHTML() {
   </aside>`;
 }
 
-// ─── Topbar HTML template ──────────────────────────────────────────────────
+
 function getTopbarHTML(pageTitle) {
   return `
   <header class="topbar">
@@ -164,12 +151,12 @@ function getTopbarHTML(pageTitle) {
   </header>`;
 }
 
-// ─── Mount layout ──────────────────────────────────────────────────────────
+
 function mountLayout() {
   const page     = location.pathname.split('/').pop() || 'index.html';
   const meta     = NAV_MAP[page] || { title: 'SecureHealth UEM', navId: null };
 
-  // Inject sidebar + topbar before the .content div
+  
   const wrapper  = document.querySelector('.main');
   if (!wrapper) {
     console.error('[SecureHealth] .main wrapper not found');
@@ -180,220 +167,217 @@ function mountLayout() {
   const sidebarMount = document.getElementById('sidebar-mount');
   if (sidebarMount) sidebarMount.outerHTML = getSidebarHTML();
 
-  // Mark active nav item
+  
   if (meta.navId) {
     const activeLink = document.getElementById(meta.navId);
     if (activeLink) activeLink.classList.add('active');
   }
 
-  // Update document title
+  
   document.title = `${meta.title} — SecureHealth UEM`;
 }
 
-// ─── API Stubs ─────────────────────────────────────────────────────────────
-/**
- * BACKEND DEV INSTRUCTIONS:
- *
- * Replace each stub with a real implementation.
- * Every stub receives typed parameters and should return a Promise.
- * Stubs that currently just log will show a "[STUB]" prefix in the console.
- *
- * Pattern to follow:
- *   async onSomeAction(params) {
- *     const res = await fetch(`${APP_CONFIG.baseApiUrl}/endpoint`, {
- *       method: 'POST',
- *       headers: { 'Content-Type': 'application/json', ...authHeaders() },
- *       body: JSON.stringify(params),
- *     });
- *     return res.json();
- *   }
- */
+
 const API_STUBS = {
 
-  // ── Global UI ──────────────────────────────────────────────────────────
-  /** Opens a search overlay. Backend: GET /api/v1/search?q=<query> */
+  
   onSearchOpen() {
     console.log('[STUB] onSearchOpen');
   },
 
-  /** Opens notifications panel. Backend: GET /api/v1/notifications */
+  
   onNotificationsOpen() {
     console.log('[STUB] onNotificationsOpen');
   },
 
-  /** Manual data refresh for current page. */
+  
   onManualRefresh() {
     console.log('[STUB] onManualRefresh — reload page data');
     location.reload();
   },
 
-  /** Opens user menu / profile dropdown. Backend: GET /api/v1/session */
+  
   onUserMenuOpen() {
     console.log('[STUB] onUserMenuOpen');
   },
 
-  // ── Dashboard ──────────────────────────────────────────────────────────
-  /** Fetch KPI stats. Backend: GET /api/v1/dashboard/stats */
+  
   async getDashboardStats() {
     console.log('[STUB] getDashboardStats');
     return { totalDevices: 12, compliant: 10, incidents: 2, activeLast7: 6 };
   },
 
-  /** Export dashboard report. Backend: POST /api/v1/reports/export */
+  
   onExportReport(format = 'pdf') {
     console.log('[STUB] onExportReport', { format });
   },
 
-  // ── Devices ────────────────────────────────────────────────────────────
-  /** Fetch device list. Backend: GET /api/v1/devices?page=&limit=&filter= */
+  
   async getDevices(params = {}) {
     console.log('[STUB] getDevices', params);
     return [];
   },
 
-  /** Enroll a new device. Backend: POST /api/v1/devices/enroll */
+  
   async enrollDevice(payload) {
     console.log('[STUB] enrollDevice', payload);
   },
 
-  /** View single device detail. Backend: GET /api/v1/devices/:id */
+  
   async getDeviceDetail(deviceId) {
     console.log('[STUB] getDeviceDetail', { deviceId });
   },
 
-  /** Filter/search devices. Backend: GET /api/v1/devices?search=<q> */
+  
   async filterDevices(query) {
     console.log('[STUB] filterDevices', { query });
   },
 
-  // ── Alerts ─────────────────────────────────────────────────────────────
-  /** Fetch active alerts. Backend: GET /api/v1/alerts?status=active */
+  
   async getAlerts(status = 'active') {
     console.log('[STUB] getAlerts', { status });
     return [];
   },
 
-  /** Dismiss/resolve an alert. Backend: PATCH /api/v1/alerts/:id { status: 'resolved' } */
+  
   async resolveAlert(alertId) {
     console.log('[STUB] resolveAlert', { alertId });
   },
 
-  // ── Policies ───────────────────────────────────────────────────────────
-  /** Fetch all policies. Backend: GET /api/v1/policies */
+  
   async getPolicies() {
     console.log('[STUB] getPolicies');
     return [];
   },
 
-  /** Toggle a policy on/off. Backend: PATCH /api/v1/policies/:id { enabled: bool } */
+  
+
+
+
   async togglePolicy(policyId, enabled) {
     console.log('[STUB] togglePolicy', { policyId, enabled });
   },
 
-  /** Save policy changes. Backend: PUT /api/v1/policies/:id */
+  
+
   async savePolicy(policyId, payload) {
     console.log('[STUB] savePolicy', { policyId, payload });
   },
 
-  // ── Compliance ─────────────────────────────────────────────────────────
-  /** Fetch compliance overview. Backend: GET /api/v1/compliance/summary */
+  
+
+
+
   async getComplianceSummary() {
     console.log('[STUB] getComplianceSummary');
     return {};
   },
 
-  // ── Encryption / MFA ───────────────────────────────────────────────────
-  /** Get encryption status per device. Backend: GET /api/v1/encryption/status */
+
+  
+
   async getEncryptionStatus() {
     console.log('[STUB] getEncryptionStatus');
     return [];
   },
 
-  /** Force enable encryption on a device. Backend: POST /api/v1/devices/:id/encrypt */
+  
   async enforceEncryption(deviceId) {
     console.log('[STUB] enforceEncryption', { deviceId });
   },
 
-  // ── Remote Actions ─────────────────────────────────────────────────────
-  /** Lock a device remotely. Backend: POST /api/v1/devices/:id/lock */
+  
   async remoteLock(deviceId) {
     console.log('[STUB] remoteLock', { deviceId });
   },
 
-  /** Wipe a device remotely. Backend: POST /api/v1/devices/:id/wipe */
+  
+
   async remoteWipe(deviceId) {
     console.log('[STUB] remoteWipe', { deviceId });
   },
 
-  /** Push a message to a device. Backend: POST /api/v1/devices/:id/message */
+  
+
   async pushMessage(deviceId, message) {
     console.log('[STUB] pushMessage', { deviceId, message });
   },
 
-  // ── BYOD ───────────────────────────────────────────────────────────────
-  /** Fetch BYOD device list. Backend: GET /api/v1/devices?type=byod */
+  
+
   async getByodDevices() {
     console.log('[STUB] getByodDevices');
     return [];
   },
 
-  /** Approve a BYOD enrollment request. Backend: POST /api/v1/byod/:id/approve */
+ 
+
   async approveByod(requestId) {
     console.log('[STUB] approveByod', { requestId });
   },
 
-  // ── Clinical Apps ──────────────────────────────────────────────────────
-  /** Fetch clinical app catalog. Backend: GET /api/v1/apps */
+ 
+
+
   async getClinicalApps() {
     console.log('[STUB] getClinicalApps');
     return [];
   },
 
-  /** Push an app to a device. Backend: POST /api/v1/apps/:appId/push */
+  
+
+
+
   async pushApp(appId, deviceIds) {
     console.log('[STUB] pushApp', { appId, deviceIds });
   },
 
-  /** Remove an app from a device. Backend: DELETE /api/v1/apps/:appId/device/:deviceId */
+  
+
+
   async removeApp(appId, deviceId) {
     console.log('[STUB] removeApp', { appId, deviceId });
   },
 
-  // ── Telemedicine ───────────────────────────────────────────────────────
-  /** Fetch telemedicine sessions. Backend: GET /api/v1/telemedicine/sessions */
+  
+  
+
   async getTelemedicineSessions() {
     console.log('[STUB] getTelemedicineSessions');
     return [];
   },
 
-  // ── Audit ──────────────────────────────────────────────────────────────
-  /** Fetch audit log entries. Backend: GET /api/v1/audit?from=&to=&page= */
+  
+
   async getAuditLog(filters = {}) {
     console.log('[STUB] getAuditLog', filters);
     return [];
   },
 
-  /** Export audit log. Backend: POST /api/v1/audit/export */
+  
+
+
   async exportAuditLog(format = 'csv') {
     console.log('[STUB] exportAuditLog', { format });
   },
 
-  // ── Reports ────────────────────────────────────────────────────────────
-  /** Generate a report. Backend: POST /api/v1/reports/generate */
+  
+
   async generateReport(reportType, params = {}) {
     console.log('[STUB] generateReport', { reportType, params });
   },
 
-  // ── Settings ───────────────────────────────────────────────────────────
-  /** Save global settings. Backend: PUT /api/v1/settings */
+  
+
   async saveSettings(payload) {
     console.log('[STUB] saveSettings', payload);
   },
 };
 
-// ─── Utility helpers (available on all pages) ─────────────────────────────
 
-/** Show a small toast notification */
+
+
+
 function showToast(message, type = 'info') {
   const colors = { info: '#0078d4', success: '#107c10', error: '#d13438', warning: '#f7941d' };
   const toast  = document.createElement('div');
@@ -410,35 +394,44 @@ function showToast(message, type = 'info') {
   setTimeout(() => toast.remove(), 3500);
 }
 
-/** Open a modal by id */
+
+
 function openModal(modalId) {
   const el = document.getElementById(modalId);
   if (el) el.classList.add('open');
 }
 
-/** Close a modal by id */
+
+
+
 function closeModal(modalId) {
   const el = document.getElementById(modalId);
   if (el) el.classList.remove('open');
 }
 
-/** Confirm dialog wrapper (replace with a custom modal if desired) */
+
+
+
 function confirmAction(message, onConfirm) {
   if (window.confirm(message)) onConfirm();
 }
 
-/** Format a date string for display */
+
+
+
 function fmtDate(iso) {
   return new Date(iso).toLocaleDateString('es-DO', {
     day: '2-digit', month: 'short', year: 'numeric',
   });
 }
 
-// ─── Bootstrap ────────────────────────────────────────────────────────────
+
+
 document.addEventListener('DOMContentLoaded', () => {
   mountLayout();
 
-  // Add fadeInUp keyframe once
+
+
   if (!document.getElementById('sh-keyframes')) {
     const style = document.createElement('style');
     style.id = 'sh-keyframes';
