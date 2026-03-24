@@ -48,11 +48,11 @@ function getSidebarHTML() {
       </a>
       <a href="devices.html"    class="nav-item" id="nav-devices">
         <span class="nav-icon"></span> Dispositivos
-        <span class="nav-badge" id="badge-devices">12</span>
+    
       </a>
       <a href="alerts.html"     class="nav-item" id="nav-alerts">
         <span class="nav-icon"></span> Alertas
-        <span class="nav-badge" id="badge-alerts">3</span>
+      
       </a>
     </div>
 

@@ -307,20 +307,6 @@ tbody td { padding: 11px 14px; font-size: 13px; }
 .td-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 
 
-.badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 9px;
-  border-radius: 5px;
-  font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
-}
-.badge::before { content: '●'; font-size: 7px; }
-.badge.green  { background: var(--green-lt);  color: var(--green); }
-.badge.red    { background: var(--red-lt);    color: var(--red); }
-.badge.orange { background: var(--orange-lt); color: #c47a00; }
-.badge.yellow { background: var(--yellow-lt); color: #92600a; }
-.badge.blue   { background: var(--blue-lt);   color: var(--blue); }
-.badge.teal   { background: var(--teal-lt);   color: #006d85; }
-.badge.gray   { background: var(--border);    color: var(--muted); }
 
 
 .dev-cell { display: flex; align-items: center; gap: 10px; }
