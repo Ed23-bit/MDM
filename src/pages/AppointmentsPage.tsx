@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore, Appointment } from "@/lib/store";
+import { useAppointments, useAddAppointment, useUpdateAppointment, usePatients, useServices, useProfiles } from "@/hooks/use-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,35 +9,41 @@ import { Plus, CheckCircle, XCircle, Bell, Search } from "lucide-react";
 import { toast } from "sonner";
 
 export default function AppointmentsPage() {
-  const { appointments, addAppointment, updateAppointment, patients, services, users } = useStore();
+  const { data: appointments = [] } = useAppointments();
+  const { data: patients = [] } = usePatients();
+  const { data: services = [] } = useServices();
+  const { data: profiles = [] } = useProfiles();
+  const addAppointment = useAddAppointment();
+  const updateAppointment = useUpdateAppointment();
+
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [form, setForm] = useState({ patientId: "", doctorId: "", serviceId: "", date: "", time: "", notes: "" });
+  const [form, setForm] = useState({ patient_id: "", doctor_id: "", service_id: "", date: "", time: "", notes: "" });
 
-  const doctors = users.filter(u => u.role === "doctor" || u.role === "admin");
+  const doctors = profiles.filter(u => u.role === "doctor" || u.role === "admin");
   const filtered = appointments.filter(a =>
-    a.patientName.toLowerCase().includes(search.toLowerCase()) ||
-    a.doctorName.toLowerCase().includes(search.toLowerCase())
+    `${a.patient?.name} ${a.patient?.last_name}`.toLowerCase().includes(search.toLowerCase()) ||
+    a.doctor?.name.toLowerCase().includes(search.toLowerCase())
   );
 
   const handleCreate = () => {
-    const patient = patients.find(p => p.id === form.patientId);
-    const doctor = doctors.find(d => d.id === form.doctorId);
-    const service = services.find(s => s.id === form.serviceId);
-    if (!patient || !doctor || !service || !form.date || !form.time) return;
-    addAppointment({
-      patientId: patient.id, patientName: `${patient.name} ${patient.lastName}`,
-      doctorId: doctor.id, doctorName: doctor.name,
-      serviceId: service.id, serviceName: service.name,
-      date: form.date, time: form.time, status: "pendiente", notes: form.notes,
+    if (!form.patient_id || !form.doctor_id || !form.service_id || !form.date || !form.time) return;
+    addAppointment.mutate({
+      patient_id: form.patient_id,
+      doctor_id: form.doctor_id,
+      service_id: form.service_id,
+      date: form.date,
+      time: form.time,
+      notes: form.notes || null,
+      status: "pendiente",
     });
     setDialogOpen(false);
     toast.success("Cita creada exitosamente");
   };
 
-  const confirm = (id: string) => { updateAppointment(id, { status: "confirmada" }); toast.success("Cita confirmada"); };
-  const cancel = (id: string) => { updateAppointment(id, { status: "cancelada" }); toast.info("Cita cancelada"); };
-  const remind = (a: Appointment) => { toast.success(`Recordatorio enviado a ${a.patientName}`); };
+  const confirm = (id: string) => { updateAppointment.mutate({ id, status: "confirmada" }); toast.success("Cita confirmada"); };
+  const cancel = (id: string) => { updateAppointment.mutate({ id, status: "cancelada" }); toast.info("Cita cancelada"); };
+  const remind = (name: string) => { toast.success(`Recordatorio enviado a ${name}`); };
 
   return (
     <div className="space-y-6">
@@ -55,16 +61,16 @@ export default function AppointmentsPage() {
             <div className="space-y-4 pt-2">
               <div className="space-y-1.5">
                 <Label>Paciente</Label>
-                <Select value={form.patientId} onValueChange={v => setForm({ ...form, patientId: v })}>
+                <Select value={form.patient_id} onValueChange={v => setForm({ ...form, patient_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Seleccionar paciente" /></SelectTrigger>
                   <SelectContent>
-                    {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} {p.lastName}</SelectItem>)}
+                    {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} {p.last_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
                 <Label>Doctor</Label>
-                <Select value={form.doctorId} onValueChange={v => setForm({ ...form, doctorId: v })}>
+                <Select value={form.doctor_id} onValueChange={v => setForm({ ...form, doctor_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Seleccionar doctor" /></SelectTrigger>
                   <SelectContent>
                     {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
@@ -73,10 +79,10 @@ export default function AppointmentsPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Servicio</Label>
-                <Select value={form.serviceId} onValueChange={v => setForm({ ...form, serviceId: v })}>
+                <Select value={form.service_id} onValueChange={v => setForm({ ...form, service_id: v })}>
                   <SelectTrigger><SelectValue placeholder="Seleccionar servicio" /></SelectTrigger>
                   <SelectContent>
-                    {services.filter(s => s.active).map(s => <SelectItem key={s.id} value={s.id}>{s.name} – RD$ {s.price.toLocaleString()}</SelectItem>)}
+                    {services.filter(s => s.active).map(s => <SelectItem key={s.id} value={s.id}>{s.name} – RD$ {Number(s.price).toLocaleString()}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -120,9 +126,9 @@ export default function AppointmentsPage() {
           <tbody>
             {filtered.map(a => (
               <tr key={a.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
-                <td className="px-4 py-3 font-medium">{a.patientName}</td>
-                <td className="px-4 py-3 text-muted-foreground">{a.doctorName}</td>
-                <td className="px-4 py-3 text-muted-foreground">{a.serviceName}</td>
+                <td className="px-4 py-3 font-medium">{a.patient?.name} {a.patient?.last_name}</td>
+                <td className="px-4 py-3 text-muted-foreground">{a.doctor?.name}</td>
+                <td className="px-4 py-3 text-muted-foreground">{a.service?.name}</td>
                 <td className="px-4 py-3 text-muted-foreground">{a.date} {a.time}</td>
                 <td className="px-4 py-3">
                   <span className={`status-badge ${
@@ -144,7 +150,7 @@ export default function AppointmentsPage() {
                       </>
                     )}
                     {a.status !== "cancelada" && (
-                      <Button variant="ghost" size="icon" onClick={() => remind(a)} title="Recordatorio">
+                      <Button variant="ghost" size="icon" onClick={() => remind(`${a.patient?.name} ${a.patient?.last_name}`)} title="Recordatorio">
                         <Bell className="w-4 h-4 text-warning" />
                       </Button>
                     )}

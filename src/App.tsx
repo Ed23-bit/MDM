@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { StoreProvider, useStore } from "@/lib/store";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import AppLayout from "@/components/AppLayout";
 import LoginPage from "@/pages/LoginPage";
 import DashboardPage from "@/pages/DashboardPage";
@@ -19,8 +19,18 @@ import NotFound from "@/pages/NotFound";
 const queryClient = new QueryClient();
 
 function AuthGate() {
-  const { isLoggedIn } = useStore();
-  if (!isLoggedIn) return <LoginPage />;
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-muted-foreground">Cargando...</div>
+      </div>
+    );
+  }
+
+  if (!user) return <LoginPage />;
+
   return (
     <AppLayout>
       <Routes>
@@ -43,11 +53,11 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <StoreProvider>
+      <AuthProvider>
         <BrowserRouter>
           <AuthGate />
         </BrowserRouter>
-      </StoreProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

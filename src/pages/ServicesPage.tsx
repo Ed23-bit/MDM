@@ -1,32 +1,46 @@
 import { useState } from "react";
-import { useStore, MedicalService } from "@/lib/store";
+import { useServices, useAddService, useUpdateService } from "@/hooks/use-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Pencil, Power } from "lucide-react";
 import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Service = Tables<"medical_services">;
 
 const emptyForm = { name: "", description: "", price: 0, duration: 30, category: "General", active: true };
 
 export default function ServicesPage() {
-  const { services, addService, updateService } = useStore();
+  const { data: services = [] } = useServices();
+  const addService = useAddService();
+  const updateService = useUpdateService();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<MedicalService | null>(null);
+  const [editing, setEditing] = useState<Service | null>(null);
   const [form, setForm] = useState(emptyForm);
 
   const openCreate = () => { setEditing(null); setForm(emptyForm); setDialogOpen(true); };
-  const openEdit = (s: MedicalService) => { setEditing(s); setForm({ name: s.name, description: s.description, price: s.price, duration: s.duration, category: s.category, active: s.active }); setDialogOpen(true); };
+  const openEdit = (s: Service) => {
+    setEditing(s);
+    setForm({ name: s.name, description: s.description ?? "", price: Number(s.price), duration: s.duration, category: s.category, active: s.active });
+    setDialogOpen(true);
+  };
 
   const handleSave = () => {
     if (!form.name || form.price <= 0) return;
-    if (editing) { updateService(editing.id, form); toast.success("Servicio actualizado"); }
-    else { addService(form); toast.success("Servicio creado"); }
+    if (editing) {
+      updateService.mutate({ id: editing.id, ...form });
+      toast.success("Servicio actualizado");
+    } else {
+      addService.mutate(form);
+      toast.success("Servicio creado");
+    }
     setDialogOpen(false);
   };
 
-  const toggleActive = (s: MedicalService) => {
-    updateService(s.id, { active: !s.active });
+  const toggleActive = (s: Service) => {
+    updateService.mutate({ id: s.id, active: !s.active });
     toast.info(s.active ? "Servicio desactivado" : "Servicio activado");
   };
 
@@ -87,7 +101,7 @@ export default function ServicesPage() {
             <h3 className="font-semibold font-display">{s.name}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>
             <div className="flex items-baseline gap-1 mt-3">
-              <span className="text-xl font-bold font-display text-primary">RD$ {s.price.toLocaleString()}</span>
+              <span className="text-xl font-bold font-display text-primary">RD$ {Number(s.price).toLocaleString()}</span>
               <span className="text-xs text-muted-foreground">/ {s.duration} min</span>
             </div>
           </div>

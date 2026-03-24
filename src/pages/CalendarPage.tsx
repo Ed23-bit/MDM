@@ -1,4 +1,4 @@
-import { useStore } from "@/lib/store";
+import { useAppointments } from "@/hooks/use-data";
 import { format, startOfWeek, addDays } from "date-fns";
 import { es } from "date-fns/locale";
 import { useState } from "react";
@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 const hours = Array.from({ length: 10 }, (_, i) => `${(8 + i).toString().padStart(2, "0")}:00`);
 
 export default function CalendarPage() {
-  const { appointments } = useStore();
+  const { data: appointments = [] } = useAppointments();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
 
-  const days = Array.from({ length: 6 }, (_, i) => addDays(weekStart, i)); // Mon-Sat
+  const days = Array.from({ length: 6 }, (_, i) => addDays(weekStart, i));
 
   const prev = () => setWeekStart(addDays(weekStart, -7));
   const next = () => setWeekStart(addDays(weekStart, 7));
@@ -67,8 +67,8 @@ export default function CalendarPage() {
                           a.status === "cancelada" ? "bg-destructive/10 text-destructive border-l-2 border-destructive" :
                           "bg-success/10 text-success border-l-2 border-success"
                         }`}>
-                          <p className="font-semibold truncate">{a.patientName.split(" ")[0]}</p>
-                          <p className="truncate">{a.serviceName}</p>
+                          <p className="font-semibold truncate">{a.patient?.name}</p>
+                          <p className="truncate">{a.service?.name}</p>
                         </div>
                       ))}
                     </td>
