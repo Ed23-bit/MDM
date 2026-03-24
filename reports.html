@@ -43,9 +43,9 @@
               <option value="xlsx">Excel</option>
             </select>
           </div>
-          <!--
-            BACKEND: POST /api/v1/reports/generate  { type: 'compliance', format }
-          -->
+
+          
+            
           <button class="btn btn-primary" style="width:100%;" id="btn-gen-compliance"
                   onclick="generateReport('compliance', 'fmt-compliance')">
             📄 Generar reporte
@@ -66,9 +66,9 @@
               <option value="xlsx">Excel</option>
             </select>
           </div>
-          <!--
-            BACKEND: POST /api/v1/reports/generate  { type: 'devices', format }
-          -->
+
+          
+
           <button class="btn btn-primary" style="width:100%;" id="btn-gen-devices"
                   onclick="generateReport('devices', 'fmt-devices')">
             📄 Generar reporte
@@ -88,9 +88,9 @@
               <option value="csv">CSV</option>
             </select>
           </div>
-          <!--
-            BACKEND: POST /api/v1/reports/generate  { type: 'alerts', format }
-          -->
+
+         
+
           <button class="btn btn-primary" style="width:100%;" id="btn-gen-alerts"
                   onclick="generateReport('alerts', 'fmt-alerts')">
             📄 Generar reporte
@@ -101,9 +101,9 @@
         <div class="card-header">
           <div class="card-title"><span class="icon">📥</span> Reportes generados recientemente</div>
         </div>
-        <!--
-          BACKEND: GET /api/v1/reports?limit=10
-        -->
+
+       
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -117,9 +117,9 @@
                 <td>admin</td>
                 <td class="td-mono">PDF</td>
                 <td>
-                  <!--
-                    BACKEND: GET /api/v1/reports/rpt-001/download
-                  -->
+
+                 
+
                   <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;"
                           onclick="showToast('Descarga iniciada', 'info')">
                     ⬇ Descargar
@@ -145,18 +145,11 @@
       </div>
 
 
-    </div><!-- /.content -->
-  </div><!-- /.main -->
+    </div>
+  </div>
 
   <script src="shared.js"></script>
   <script>
-    /*
-     * PAGE: Reportes
-     * ─────────────────────────────────────────────
-     * BACKEND: Agregar lógica específica de esta página aquí.
-     * La función mountLayout() en shared.js ya inyecta el sidebar
-     * y el topbar automáticamente.
-     */
 
     function generateReport(type, fmtSelectId) {
       const format = document.getElementById(fmtSelectId).value;
