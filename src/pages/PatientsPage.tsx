@@ -1,34 +1,47 @@
 import { useState } from "react";
-import { useStore, Patient } from "@/lib/store";
+import { usePatients, useAddPatient, useUpdatePatient, useDeletePatient } from "@/hooks/use-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
+import type { Tables } from "@/integrations/supabase/types";
 
-const emptyForm = { name: "", lastName: "", email: "", phone: "", dob: "", gender: "M" as Patient["gender"], address: "", bloodType: "O+" };
+type Patient = Tables<"patients">;
+
+const emptyForm = { name: "", last_name: "", email: "", phone: "", dob: "", gender: "M" as Patient["gender"], address: "", blood_type: "O+" };
 
 export default function PatientsPage() {
-  const { patients, addPatient, updatePatient, deletePatient } = useStore();
+  const { data: patients = [] } = usePatients();
+  const addPatient = useAddPatient();
+  const updatePatient = useUpdatePatient();
+  const deletePatient = useDeletePatient();
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Patient | null>(null);
   const [form, setForm] = useState(emptyForm);
 
   const filtered = patients.filter(p =>
-    `${p.name} ${p.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
-    p.email.toLowerCase().includes(search.toLowerCase()) ||
-    p.phone.includes(search)
+    `${p.name} ${p.last_name}`.toLowerCase().includes(search.toLowerCase()) ||
+    (p.email ?? "").toLowerCase().includes(search.toLowerCase()) ||
+    (p.phone ?? "").includes(search)
   );
 
   const openCreate = () => { setEditing(null); setForm(emptyForm); setDialogOpen(true); };
-  const openEdit = (p: Patient) => { setEditing(p); setForm({ name: p.name, lastName: p.lastName, email: p.email, phone: p.phone, dob: p.dob, gender: p.gender, address: p.address, bloodType: p.bloodType }); setDialogOpen(true); };
+  const openEdit = (p: Patient) => {
+    setEditing(p);
+    setForm({ name: p.name, last_name: p.last_name, email: p.email ?? "", phone: p.phone ?? "", dob: p.dob ?? "", gender: p.gender, address: p.address ?? "", blood_type: p.blood_type ?? "" });
+    setDialogOpen(true);
+  };
 
   const handleSave = () => {
-    if (!form.name || !form.lastName) return;
-    if (editing) updatePatient(editing.id, form);
-    else addPatient(form);
+    if (!form.name || !form.last_name) return;
+    if (editing) {
+      updatePatient.mutate({ id: editing.id, ...form });
+    } else {
+      addPatient.mutate(form);
+    }
     setDialogOpen(false);
   };
 
@@ -54,7 +67,7 @@ export default function PatientsPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Apellidos</Label>
-                <Input value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} />
+                <Input value={form.last_name} onChange={e => setForm({ ...form, last_name: e.target.value })} />
               </div>
               <div className="space-y-1.5">
                 <Label>Email</Label>
@@ -81,7 +94,7 @@ export default function PatientsPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Tipo Sangre</Label>
-                <Input value={form.bloodType} onChange={e => setForm({ ...form, bloodType: e.target.value })} />
+                <Input value={form.blood_type} onChange={e => setForm({ ...form, blood_type: e.target.value })} />
               </div>
               <div className="space-y-1.5">
                 <Label>Dirección</Label>
@@ -115,7 +128,7 @@ export default function PatientsPage() {
             {filtered.map(p => (
               <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
                 <td className="px-4 py-3">
-                  <p className="font-medium">{p.name} {p.lastName}</p>
+                  <p className="font-medium">{p.name} {p.last_name}</p>
                   <p className="text-xs text-muted-foreground">{p.gender === "M" ? "Masculino" : p.gender === "F" ? "Femenino" : "Otro"}</p>
                 </td>
                 <td className="px-4 py-3">
@@ -123,11 +136,11 @@ export default function PatientsPage() {
                   <p className="text-xs text-muted-foreground">{p.phone}</p>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{p.dob}</td>
-                <td className="px-4 py-3"><span className="status-badge status-confirmed">{p.bloodType}</span></td>
+                <td className="px-4 py-3"><span className="status-badge status-confirmed">{p.blood_type}</span></td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEdit(p)}><Pencil className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => deletePatient(p.id)} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => deletePatient.mutate(p.id)} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
                   </div>
                 </td>
               </tr>

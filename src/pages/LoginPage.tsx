@@ -1,28 +1,38 @@
 import { useState } from "react";
-import { useStore } from "@/lib/store";
-import { Heart, LogIn } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { Heart, LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export default function LoginPage() {
-  const { login } = useStore();
-  const [email, setEmail] = useState("carlos@healthtools.com");
-  const [password, setPassword] = useState("admin123");
+  const { signIn, signUp } = useAuth();
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!login(email, password)) {
-      setError("Credenciales inválidas o usuario inactivo");
+    setLoading(true);
+    if (isSignUp) {
+      const { error } = await signUp(email, password, name);
+      if (error) setError(error);
+      else toast.success("Cuenta creada. Revisa tu correo para confirmar.");
+    } else {
+      const { error } = await signIn(email, password);
+      if (error) setError("Credenciales inválidas o usuario inactivo");
     }
+    setLoading(false);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm animate-fade-in">
-        {/* Logo */}
         <div className="flex flex-col items-center mb-8">
           <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-4">
             <Heart className="w-7 h-7 text-primary-foreground" />
@@ -31,10 +41,17 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground mt-1">Sistema de Gestión Clínica</p>
         </div>
 
-        {/* Form */}
         <div className="bg-card rounded-xl border p-6 shadow-sm">
-          <h2 className="text-lg font-semibold font-display mb-4">Iniciar Sesión</h2>
+          <h2 className="text-lg font-semibold font-display mb-4">
+            {isSignUp ? "Crear Cuenta" : "Iniciar Sesión"}
+          </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {isSignUp && (
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Nombre completo</Label>
+                <Input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="Dr. Juan Pérez" />
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="email">Correo electrónico</Label>
               <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="correo@healthtools.com" />
@@ -44,13 +61,16 @@ export default function LoginPage() {
               <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full gap-2">
-              <LogIn className="w-4 h-4" /> Ingresar
+            <Button type="submit" className="w-full gap-2" disabled={loading}>
+              {isSignUp ? <><UserPlus className="w-4 h-4" /> Registrarse</> : <><LogIn className="w-4 h-4" /> Ingresar</>}
             </Button>
           </form>
-          <p className="text-xs text-muted-foreground mt-4 text-center">
-            Demo: usa cualquier email del sistema con cualquier contraseña
-          </p>
+          <button
+            onClick={() => { setIsSignUp(!isSignUp); setError(""); }}
+            className="text-xs text-primary mt-4 block text-center w-full hover:underline"
+          >
+            {isSignUp ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate"}
+          </button>
         </div>
       </div>
     </div>

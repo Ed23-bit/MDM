@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore } from "@/lib/store";
+import { useInvoices, useAddInvoice, useUpdateInvoice, useAppointments, useServices } from "@/hooks/use-data";
 import { Button } from "@/components/ui/button";
 import { Receipt, Plus, FileText } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -10,13 +10,16 @@ import { toast } from "sonner";
 const TAX_RATE = 0.18;
 
 export default function InvoicingPage() {
-  const { invoices, addInvoice, updateInvoice, appointments, services } = useStore();
+  const { data: invoices = [] } = useInvoices();
+  const { data: appointments = [] } = useAppointments();
+  const { data: services = [] } = useServices();
+  const addInvoice = useAddInvoice();
+  const updateInvoice = useUpdateInvoice();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState("");
 
-  // Only confirmed appointments can be invoiced (critical business rule from H10)
   const invoiceableAppointments = appointments.filter(
-    a => a.status === "confirmada" && !invoices.some(i => i.appointmentId === a.id)
+    a => a.status === "confirmada" && !invoices.some(i => i.appointment_id === a.id)
   );
 
   const handleCreate = () => {
@@ -26,13 +29,10 @@ export default function InvoicingPage() {
       toast.error("Solo se pueden facturar citas con estado CONFIRMADA");
       return;
     }
-    const service = services.find(s => s.id === appt.serviceId);
-    const amount = service?.price ?? 0;
+    const amount = Number(appt.service?.price ?? 0);
     const tax = Math.round(amount * TAX_RATE);
-    addInvoice({
-      appointmentId: appt.id,
-      patientName: appt.patientName,
-      serviceName: appt.serviceName,
+    addInvoice.mutate({
+      appointment_id: appt.id,
       amount, tax, total: amount + tax,
       status: "pendiente",
     });
@@ -41,11 +41,11 @@ export default function InvoicingPage() {
     toast.success("Factura generada exitosamente");
   };
 
-  const markPaid = (id: string) => { updateInvoice(id, { status: "pagada" }); toast.success("Factura marcada como pagada"); };
-  const markVoid = (id: string) => { updateInvoice(id, { status: "anulada" }); toast.info("Factura anulada"); };
+  const markPaid = (id: string) => { updateInvoice.mutate({ id, status: "pagada" }); toast.success("Factura marcada como pagada"); };
+  const markVoid = (id: string) => { updateInvoice.mutate({ id, status: "anulada" }); toast.info("Factura anulada"); };
 
-  const totalPaid = invoices.filter(i => i.status === "pagada").reduce((s, i) => s + i.total, 0);
-  const totalPending = invoices.filter(i => i.status === "pendiente").reduce((s, i) => s + i.total, 0);
+  const totalPaid = invoices.filter(i => i.status === "pagada").reduce((s, i) => s + Number(i.total), 0);
+  const totalPending = invoices.filter(i => i.status === "pendiente").reduce((s, i) => s + Number(i.total), 0);
 
   return (
     <div className="space-y-6">
@@ -73,7 +73,7 @@ export default function InvoicingPage() {
                   <SelectContent>
                     {invoiceableAppointments.map(a => (
                       <SelectItem key={a.id} value={a.id}>
-                        {a.patientName} — {a.serviceName} ({a.date})
+                        {a.patient?.name} {a.patient?.last_name} — {a.service?.name} ({a.date})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -81,8 +81,7 @@ export default function InvoicingPage() {
               </div>
               {selectedAppointment && (() => {
                 const appt = appointments.find(a => a.id === selectedAppointment);
-                const svc = services.find(s => s.id === appt?.serviceId);
-                const amt = svc?.price ?? 0;
+                const amt = Number(appt?.service?.price ?? 0);
                 const tax = Math.round(amt * TAX_RATE);
                 return (
                   <div className="bg-muted rounded-lg p-3 space-y-1 text-sm">
@@ -98,7 +97,6 @@ export default function InvoicingPage() {
         </Dialog>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="stat-card">
           <p className="text-sm text-muted-foreground">Total Cobrado</p>
@@ -114,7 +112,6 @@ export default function InvoicingPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="data-table">
         <table className="w-full text-sm">
           <thead>
@@ -133,12 +130,12 @@ export default function InvoicingPage() {
                 <td className="px-4 py-3 font-medium font-mono text-xs">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-muted-foreground" />
-                    {inv.id.toUpperCase()}
+                    {inv.id.slice(0, 8).toUpperCase()}
                   </div>
                 </td>
-                <td className="px-4 py-3">{inv.patientName}</td>
-                <td className="px-4 py-3 text-muted-foreground">{inv.serviceName}</td>
-                <td className="px-4 py-3 text-right font-semibold">RD$ {inv.total.toLocaleString()}</td>
+                <td className="px-4 py-3">{inv.appointment?.patient?.name} {inv.appointment?.patient?.last_name}</td>
+                <td className="px-4 py-3 text-muted-foreground">{inv.appointment?.service?.name}</td>
+                <td className="px-4 py-3 text-right font-semibold">RD$ {Number(inv.total).toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <span className={`status-badge ${
                     inv.status === "pagada" ? "status-active" :
