@@ -42,17 +42,12 @@ function getSidebarHTML() {
   return `
   <aside class="sidebar">
     <div class="sidebar-header">
+       
+    <img src="logo.png" class="logo-mark" />
+
     
     
-      <svg class="logo-mark" viewBox="0 0 34 34" fill="none">
-        <rect width="34" height="34" rx="8" fill="#0078d4"/>
-        <path d="M9 17 Q9 9 17 9 Q25 9 25 17 Q25 25 17 25"
-              stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <circle cx="17" cy="9" r="2" fill="#f7941d"/>
-        <circle cx="25" cy="17" r="2" fill="#f7941d"/>
-        <path d="M14 17 L16 19 L20 15"
-              stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+    
       <div class="logo-text">
         <strong>SecureHealth</strong>
         <span>UEM</span>
