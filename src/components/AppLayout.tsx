@@ -9,11 +9,9 @@ import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { section: "Sprint 1 — Acceso y Pacientes" },
   { label: "Usuarios", icon: Users, path: "/usuarios" },
   { label: "Roles y Permisos", icon: ShieldCheck, path: "/roles" },
   { label: "Pacientes", icon: UserRound, path: "/pacientes" },
-  { section: "Sprint 2 — Agenda y Facturación" },
   { label: "Calendario", icon: Calendar, path: "/calendario" },
   { label: "Citas", icon: CalendarPlus, path: "/citas" },
   { label: "Servicios y Tarifas", icon: Stethoscope, path: "/servicios" },
