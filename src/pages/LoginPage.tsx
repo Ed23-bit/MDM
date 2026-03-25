@@ -35,8 +35,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm animate-fade-in">
          <div className="flex flex-col items-center mb-8">
-          <img src={logo} alt="Health Tools logo" className="w-20 h-20 mb-4 object-contain" />
-          <h1 className="text-2xl font-bold font-display text-foreground">Health Tools</h1>
+          <div className="w-24 h-24 rounded-2xl bg-primary/10 p-3 ring-4 ring-primary/20 shadow-xl mb-5">
+            <img src={logo} alt="Health Tools logo" className="w-full h-full object-contain drop-shadow-lg" />
+          </div>
+          <h1 className="text-2xl font-bold font-display text-foreground tracking-tight">Health Tools</h1>
           <p className="text-sm text-muted-foreground mt-1">Sistema de Gestión Clínica</p>
         </div>
 

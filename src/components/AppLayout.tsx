@@ -36,10 +36,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         bg-sidebar text-sidebar-foreground transform transition-transform duration-200
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
       `}>
-        <div className="flex items-center gap-2.5 px-5 py-5 border-b border-sidebar-border">
-          <img src={logo} alt="HealthTools logo" className="w-9 h-9 rounded-lg object-contain" />
+        <div className="flex items-center gap-3 px-5 py-5 border-b border-sidebar-border">
+          <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm p-1.5 ring-2 ring-white/20 shadow-lg">
+            <img src={logo} alt="Health Tools logo" className="w-full h-full object-contain drop-shadow-md" />
+          </div>
           <div>
-            <h1 className="text-base font-bold font-display text-sidebar-foreground">Health Tools</h1>
+            <h1 className="text-base font-bold font-display text-sidebar-foreground tracking-tight">Health Tools</h1>
             <p className="text-[10px] text-sidebar-muted">Gestión Clínica</p>
           </div>
         </div>
