@@ -50,7 +50,7 @@ export default function PatientsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="page-header">Gestión de Pacientes</h1>
-          <p className="page-description">Módulo 2 — Registro y búsqueda de pacientes</p>
+          <p className="page-description">Registro y búsqueda de pacientes</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
