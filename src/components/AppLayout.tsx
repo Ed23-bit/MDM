@@ -45,15 +45,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
-          {navItems.map((item, i) => {
-            if ("section" in item) {
-              return (
-                <p key={i} className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted px-3 pt-5 pb-1.5">
-                  {item.section}
-                </p>
-              );
-            }
-            const Icon = item.icon!;
+          {navItems.map((item) => {
+            const Icon = item.icon;
             const active = location.pathname === item.path;
             return (
               <Link
