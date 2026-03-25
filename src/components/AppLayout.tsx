@@ -9,11 +9,9 @@ import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { section: "Sprint 1 — Acceso y Pacientes" },
   { label: "Usuarios", icon: Users, path: "/usuarios" },
   { label: "Roles y Permisos", icon: ShieldCheck, path: "/roles" },
   { label: "Pacientes", icon: UserRound, path: "/pacientes" },
-  { section: "Sprint 2 — Agenda y Facturación" },
   { label: "Calendario", icon: Calendar, path: "/calendario" },
   { label: "Citas", icon: CalendarPlus, path: "/citas" },
   { label: "Servicios y Tarifas", icon: Stethoscope, path: "/servicios" },
@@ -47,15 +45,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
-          {navItems.map((item, i) => {
-            if ("section" in item) {
-              return (
-                <p key={i} className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted px-3 pt-5 pb-1.5">
-                  {item.section}
-                </p>
-              );
-            }
-            const Icon = item.icon!;
+          {navItems.map((item) => {
+            const Icon = item.icon;
             const active = location.pathname === item.path;
             return (
               <Link
