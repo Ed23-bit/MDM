@@ -40,7 +40,7 @@ export default function UsersPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="page-header">Gestión de Usuarios</h1>
-          <p className="page-description">Módulo 1 — Usuarios del sistema (se crean al registrarse)</p>
+          <p className="page-description">Usuarios del sistema (se crean al registrarse)</p>
         </div>
       </div>
 

@@ -49,7 +49,7 @@ export default function ServicesPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="page-header">Servicios y Tarifas</h1>
-          <p className="page-description">Módulo 4 — Registro de servicios médicos y definición de tarifas</p>
+          <p className="page-description">Registro de servicios médicos y definición de tarifas</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>

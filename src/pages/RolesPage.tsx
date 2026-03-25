@@ -43,7 +43,7 @@ export default function RolesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-header">Roles y Permisos</h1>
-        <p className="page-description">Módulo 1 — Definición de roles y matriz de permisos del sistema</p>
+        <p className="page-description">Definición de roles y matriz de permisos del sistema</p>
       </div>
 
       {/* Role Cards */}

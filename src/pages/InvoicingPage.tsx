@@ -52,7 +52,7 @@ export default function InvoicingPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="page-header">Facturación</h1>
-          <p className="page-description">Módulo 4 — Generación de facturas (solo citas confirmadas)</p>
+          <p className="page-description">Generación de facturas (solo citas confirmadas)</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>

@@ -26,7 +26,7 @@ export default function CalendarPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="page-header">Calendario de Agenda</h1>
-          <p className="page-description">Módulo 3 — Vista semanal de disponibilidad y citas</p>
+          <p className="page-description">Vista semanal de disponibilidad y citas</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={prev}><ChevronLeft className="w-4 h-4" /></Button>

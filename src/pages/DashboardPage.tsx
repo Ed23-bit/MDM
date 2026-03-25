@@ -26,7 +26,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-header">Dashboard</h1>
-        <p className="page-description">Resumen general del sistema HealthTools</p>
+        <p className="page-description">Vista general del sistema</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
