@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { Heart, LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import logo from "@/assets/logo.png";
 
 export default function LoginPage() {
   const { signIn, signUp } = useAuth();
@@ -33,11 +34,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm animate-fade-in">
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-4">
-            <Heart className="w-7 h-7 text-primary-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold font-display text-foreground">HealthTools</h1>
+         <div className="flex flex-col items-center mb-8">
+          <img src={logo} alt="Health Tools logo" className="w-20 h-20 mb-4 object-contain" />
+          <h1 className="text-2xl font-bold font-display text-foreground">Health Tools</h1>
           <p className="text-sm text-muted-foreground mt-1">Sistema de Gestión Clínica</p>
         </div>
 

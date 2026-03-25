@@ -3,8 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import {
   LayoutDashboard, Users, ShieldCheck, UserRound, Calendar,
-  CalendarPlus, Stethoscope, Receipt, LogOut, Menu, X, Heart
+  CalendarPlus, Stethoscope, Receipt, LogOut, Menu, X
 } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
@@ -36,11 +37,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
       `}>
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-sidebar-border">
-          <div className="w-9 h-9 rounded-lg bg-sidebar-primary flex items-center justify-center">
-            <Heart className="w-5 h-5 text-sidebar-primary-foreground" />
-          </div>
+          <img src={logo} alt="HealthTools logo" className="w-9 h-9 rounded-lg object-contain" />
           <div>
-            <h1 className="text-base font-bold font-display text-sidebar-foreground">HealthTools</h1>
+            <h1 className="text-base font-bold font-display text-sidebar-foreground">Health Tools</h1>
             <p className="text-[10px] text-sidebar-muted">Gestión Clínica</p>
           </div>
         </div>
