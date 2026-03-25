@@ -39,7 +39,6 @@ export default function LoginPage() {
           <h1 className="text-2xl font-bold font-display text-foreground">Health Tools</h1>
           <p className="text-sm text-muted-foreground mt-1">Sistema de Gestión Clínica</p>
         </div>
-        </div>
 
         <div className="bg-card rounded-xl border p-6 shadow-sm">
           <h2 className="text-lg font-semibold font-display mb-4">
